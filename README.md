@@ -130,7 +130,8 @@ O build gera dois arquivos:
 | `dist/Craude-Ultra-Farm-<versão>-setup.exe` | instalador (escolhe a pasta, cria atalho) |
 
 Sem Windows à mão? O workflow **`.github/workflows/windows-exe.yml`** empacota em `windows-latest` a cada push e
-publica o `.exe` como artifact da execução (aba **Actions** → run → **Artifacts**).
+anexa os dois `.exe` em **[Releases](https://github.com/Eliene-byte/Craude-ultra/releases)** (também ficam como
+artifact da execução, na aba **Actions**). Baixar de lá é o caminho mais curto: nenhum build na sua máquina.
 
 **O que muda no desktop**
 
@@ -140,6 +141,7 @@ publica o `.exe` como artifact da execução (aba **Actions** → run → **Arti
 - **a verificação do Cloudflare passa a ser real da máquina**: o processo principal procura o
   `warp-svc.exe` em `C:\Program Files\Cloudflare\Cloudflare WARP` (e nos outros caminhos padrão). Se o cliente
   já estiver instalado, a tela do Cloudflare nem aparece — o farm abre direto;
+- as chaves ficam em `%APPDATA%\Craude Ultra Farm\keys.json` (a pasta do programa é somente leitura);
 - a integridade do download agora é **sha256**: o servidor calcula o hash do `.msi` em disco (cacheado por
   mtime) em `/api/boot`, o app calcula o hash do que chegou e só libera o farm se os dois baterem.
 

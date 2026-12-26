@@ -78,6 +78,8 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.whenReady().then(async () => {
+    // chaves ficam na pasta do usuário, não dentro do programa instalado
+    process.env.CRAUDE_DATA_DIR ||= app.getPath('userData');
     const port = await startLocalServer();
     createWindow(port);
   });

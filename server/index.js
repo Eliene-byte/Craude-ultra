@@ -17,7 +17,10 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const KEYS_FILE = path.join(ROOT, 'keys.json');
+// no desktop o app roda de uma pasta temporária (portable) ou de Program Files, onde não dá para escrever:
+// as chaves vão para a pasta de dados do usuário.
+const DATA_DIR = process.env.CRAUDE_DATA_DIR || ROOT;
+const KEYS_FILE = path.join(DATA_DIR, 'keys.json');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -531,7 +534,7 @@ const server = http.createServer(async (req, res) => {
 
       if (!lines.length) return json(res, 400, { error: 'Nenhuma chave informada' });
 
-      await mkdir(ROOT, { recursive: true });
+      await mkdir(DATA_DIR, { recursive: true });
       await writeFile(KEYS_FILE, JSON.stringify({ keys: lines }, null, 2) + '\n', 'utf8');
       await loadKeys();
       pushEvent(`${lines.length} chave(s) salva(s) em keys.json`, 'good');
