@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1366.5" height="120" viewBox="-10 -10 1366.5 120" fill="none" stroke="#F2F0E9" stroke-width="21" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4">
+    <path transform="translate(0 0)" d="M82.31 24.76A41 41 0 1 0 82.31 75.24"/>
+    <path transform="translate(127 0)" d="M10.5 0L10.5 100M10.5 10.5L40 10.5A26 26 0 0 1 40 62.5L10.5 62.5M44 62.5L79 100"/>
+    <path transform="translate(240.5 0)" d="M10.5 100L40 10.5L52 10.5L79 100M24 64L67 64"/>
+    <path transform="translate(354 0)" d="M10.5 0L10.5 55A41 41 0 0 0 92.5 55L92.5 0"/>
+    <path transform="translate(481 0)" d="M10.5 0L10.5 100M10.5 10.5L40 10.5A41 41 0 0 1 40 89.5L10.5 89.5"/>
+    <path transform="translate(596.5 0)" d="M10.5 0L10.5 100M10.5 10.5L78 10.5M10.5 50L65 50M10.5 89.5L78 89.5"/>
+    <path transform="translate(796 0)" d="M10.5 0L10.5 55A41 41 0 0 0 92.5 55L92.5 0"/>
+    <path transform="translate(923 0)" d="M10.5 0L10.5 89.5L74 89.5"/>
+    <path transform="translate(1031.5 0)" d="M0 10.5L88 10.5M44 10.5L44 100"/>
+    <path transform="translate(1143.5 0)" d="M10.5 0L10.5 100M10.5 10.5L40 10.5A26 26 0 0 1 40 62.5L10.5 62.5M44 62.5L79 100"/>
+    <path transform="translate(1257 0)" d="M10.5 100L40 10.5L52 10.5L79 100M24 64L67 64"/>
+    <path d="M727 100L754 0" stroke="#F2F0E9" stroke-width="21"/>
+</svg>

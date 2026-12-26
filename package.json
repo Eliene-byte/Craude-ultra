@@ -1,0 +1,67 @@
+{
+  "name": "craude-ultra-farm",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Craude Ultra Farm — rodízio de chaves da API do Claude numa mini janela de desktop, com verificação e instalação do cliente Cloudflare WARP.",
+  "author": "Craude Ultra Farm",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "demo": "node scripts/demo.js",
+    "app": "electron .",
+    "build:win": "electron-builder --win --x64 --publish never",
+    "build:win:dir": "electron-builder --win --x64 --dir --publish never"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "farm.craudeultra.app",
+    "productName": "Craude Ultra Farm",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "asar": false,
+    "files": [
+      "electron/**/*",
+      "server/**/*",
+      "public/**/*",
+      "package.json",
+      "Cloudflare_WARP_2026.8.2115.0.msi"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Craude-Ultra-Farm-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "Craude-Ultra-Farm-${version}-setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Craude Ultra Farm"
+    }
+  }
+}
