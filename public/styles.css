@@ -80,7 +80,7 @@ body[data-state="ready"] #rain {
   opacity: 1;
 }
 
-/* ---------------- boot ---------------- */
+/* ---------------- tela do ambiente ---------------- */
 
 .boot {
   position: fixed;
@@ -88,15 +88,16 @@ body[data-state="ready"] #rain {
   z-index: 20;
   display: grid;
   place-items: center;
+  padding: 24px 16px;
   background:
-    radial-gradient(60% 50% at 50% 42%, rgba(217, 119, 87, 0.12) 0%, rgba(217, 119, 87, 0) 70%),
+    radial-gradient(58% 46% at 50% 34%, rgba(217, 119, 87, 0.1) 0%, rgba(217, 119, 87, 0) 72%),
     var(--bg-0);
   transition: opacity 0.7s var(--ease), transform 0.9s var(--ease), filter 0.7s var(--ease);
 }
 
 .boot.is-done {
   opacity: 0;
-  transform: scale(1.06);
+  transform: scale(1.05);
   filter: blur(10px);
   pointer-events: none;
 }
@@ -111,22 +112,22 @@ body[data-state="ready"] #rain {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
+  width: min(372px, calc(100vw - 32px));
   animation: bootIn 1s var(--spring) both;
-  transition: filter 0.6s var(--ease);
 }
 
 .boot-halo {
   position: absolute;
   z-index: -1;
-  top: 42%;
+  top: 34px;
   left: 50%;
-  width: 360px;
-  height: 360px;
+  width: 320px;
+  height: 320px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(217, 119, 87, 0.2) 0%, rgba(217, 119, 87, 0) 66%);
-  filter: blur(12px);
+  background: radial-gradient(circle, rgba(217, 119, 87, 0.16) 0%, rgba(217, 119, 87, 0) 68%);
+  filter: blur(10px);
   pointer-events: none;
   animation: haloBreath 6s ease-in-out infinite;
 }
@@ -134,19 +135,19 @@ body[data-state="ready"] #rain {
 @keyframes bootIn {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.94);
+    transform: translateY(16px) scale(0.97);
   }
 }
 
 @keyframes haloBreath {
   0%,
   100% {
-    opacity: 0.55;
-    transform: translate(-50%, -50%) scale(0.94);
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(0.95);
   }
   50% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.06);
+    transform: translate(-50%, -50%) scale(1.05);
   }
 }
 
@@ -163,67 +164,75 @@ body[data-state="ready"] #rain {
   }
 }
 
-.claude-mark {
-  display: block;
-  color: inherit;
-  overflow: visible;
-  shape-rendering: geometricPrecision;
+/* cabeçalho da tela do ambiente — nada da marca do farm aqui */
+
+.setup-head {
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  animation: fadeUp 0.9s var(--ease) both;
 }
 
-.wordmark {
-  display: block;
-  width: auto;
-  height: auto;
-  user-select: none;
-  -webkit-user-drag: none;
+.boot-mark {
+  display: grid;
+  place-items: center;
+  color: var(--clay);
+  filter: drop-shadow(0 0 16px rgba(217, 119, 87, 0.32));
+  animation: markBreath 4.5s ease-in-out infinite;
 }
 
-.boot-wordmark {
-  width: 330px;
-  max-width: 78vw;
+@keyframes markBreath {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
 }
 
 .setup-title {
-  font-size: 9.5px;
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--ink-3);
+  letter-spacing: 0.15em;
+  color: var(--ink-2);
   text-align: center;
-  animation: fadeUp 1s var(--ease) 0.15s both;
+}
+
+/* painel único: as checagens e a barra vivem juntas, nada solto */
+
+.setup-panel {
+  width: 100%;
+  padding: 0 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.012) 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 24px 48px -34px rgba(0, 0, 0, 0.95);
+  animation: fadeUp 1s var(--ease) 0.1s both;
 }
 
 .setup-steps {
-  width: 316px;
-  max-width: 80vw;
   display: grid;
-  gap: 1px;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
 }
 
 .step {
   display: grid;
-  grid-template-columns: 14px 1fr auto;
+  grid-template-columns: 12px 1fr auto;
   align-items: center;
-  gap: 9px;
-  height: 25px;
-  padding: 0 2px;
-  animation: rowIn 0.6s var(--ease) both;
+  gap: 10px;
+  height: 34px;
+  border-bottom: 1px solid var(--line);
 }
 
-.step:nth-child(2) {
-  animation-delay: 0.05s;
-}
-
-.step:nth-child(3) {
-  animation-delay: 0.1s;
-}
-
-.step:nth-child(4) {
-  animation-delay: 0.15s;
+.step:last-child {
+  border-bottom: none;
 }
 
 .step-dot {
@@ -236,7 +245,7 @@ body[data-state="ready"] #rain {
 }
 
 .step-name {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--ink-3);
   transition: color 0.4s var(--ease);
 }
@@ -248,13 +257,13 @@ body[data-state="ready"] #rain {
   letter-spacing: 0.08em;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
+  text-align: right;
   transition: color 0.4s var(--ease);
 }
 
 .step[data-state="run"] .step-dot {
   border-color: var(--clay);
   background: var(--clay);
-  box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.5);
   animation: stepPing 1.3s ease-out infinite;
 }
 
@@ -266,7 +275,7 @@ body[data-state="ready"] #rain {
 .step[data-state="ok"] .step-dot {
   border-color: var(--clay);
   background: var(--clay);
-  box-shadow: 0 0 10px rgba(217, 119, 87, 0.5);
+  box-shadow: 0 0 10px rgba(217, 119, 87, 0.55);
 }
 
 .step[data-state="ok"] .step-name {
@@ -280,7 +289,11 @@ body[data-state="ready"] #rain {
 .step[data-state="fail"] .step-dot {
   border-color: var(--bad);
   background: var(--bad);
-  box-shadow: 0 0 10px rgba(208, 106, 82, 0.5);
+  box-shadow: 0 0 10px rgba(208, 106, 82, 0.55);
+}
+
+.step[data-state="fail"] .step-name {
+  color: var(--ink-2);
 }
 
 .step[data-state="fail"] .step-value {
@@ -288,82 +301,36 @@ body[data-state="ready"] #rain {
 }
 
 @keyframes stepPing {
-  70% {
+  0% {
+    box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.5);
+  }
+  70%,
+  100% {
     box-shadow: 0 0 0 6px rgba(217, 119, 87, 0);
   }
-  100% {
-    box-shadow: 0 0 0 0 rgba(217, 119, 87, 0);
-  }
 }
 
-.boot-status {
-  margin: 0;
-  font-size: 11px;
-  color: var(--ink-2);
-  min-height: 15px;
-  letter-spacing: 0.01em;
-  text-align: center;
-  max-width: 300px;
-  animation: fadeUp 1s var(--ease) 0.2s both;
-  transition: color 0.5s var(--ease);
-}
-
-.boot[data-active="true"] .boot-status {
-  color: var(--ink);
-}
-
-/* — visor: a marca só entra junto com o download — */
-
-.boot-head {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 44px;
-  width: 100%;
-}
-
-.boot-head > * {
-  grid-area: 1 / 1;
-  transition: opacity 0.6s var(--ease), transform 0.7s var(--spring), filter 0.6s var(--ease);
-}
-
-.boot-mark {
-  display: grid;
-  place-items: center;
-  color: var(--ink-2);
-  opacity: 1;
-  filter: drop-shadow(0 0 12px rgba(217, 119, 87, 0.25));
-  animation: markBreath 4.5s ease-in-out infinite;
-}
-
-.boot[data-active="true"] .boot-mark {
-  animation: none;
-  opacity: 0;
-  transform: scale(0.72);
-  filter: none;
-}
-
-.boot[data-active="true"] .boot-plate {
-  opacity: 1;
-  transform: none;
-}
-
-/* — barra de download + verificação — */
+/* barra: só existe quando a instalação começa */
 
 .boot-gauge {
   position: relative;
-  width: 316px;
-  max-width: 80vw;
+  width: 100%;
   height: 0;
+  margin-top: 0;
   --p: 0;
   --glow: 0.2;
   opacity: 0;
   visibility: hidden;
-  transition: height 0.5s var(--ease), opacity 0.45s var(--ease), visibility 0.4s;
+  transition:
+    height 0.5s var(--ease),
+    margin-top 0.5s var(--ease),
+    opacity 0.4s var(--ease),
+    visibility 0.4s;
 }
 
 .boot[data-active="true"] .boot-gauge {
-  height: 52px;
+  height: 60px;
+  margin-top: 16px;
   opacity: 1;
   visibility: visible;
 }
@@ -372,19 +339,19 @@ body[data-state="ready"] #rain {
   position: absolute;
   left: 0;
   right: 0;
-  top: 30px;
+  top: 36px;
   height: 12px;
   border-radius: 999px;
   background: #26251f;
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.6) inset,
+    0 1px 2px rgba(0, 0, 0, 0.65) inset,
     0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 .gauge-fill {
   position: absolute;
   left: 0;
-  top: 30px;
+  top: 36px;
   height: 12px;
   border-radius: 999px;
   width: calc(17px + (100% - 34px) * var(--p));
@@ -407,7 +374,7 @@ body[data-state="ready"] #rain {
 
 .gauge-ball {
   position: absolute;
-  top: 19px;
+  top: 25px;
   left: calc(17px + (100% - 34px) * var(--p));
   margin-left: -17px;
   width: 34px;
@@ -434,7 +401,7 @@ body[data-state="ready"] #rain {
 
 .gauge-pct {
   position: absolute;
-  top: 2px;
+  top: 4px;
   left: calc(17px + (100% - 34px) * var(--p));
   transform: translateX(-50%);
   font-family: var(--serif);
@@ -447,8 +414,6 @@ body[data-state="ready"] #rain {
   transition: left 0.32s var(--ease);
 }
 
-/* verificação: listras aceleram, uma luz varre a barra */
-
 .boot-gauge[data-phase="check"] .gauge-fill {
   animation-duration: 0.42s;
 }
@@ -457,7 +422,7 @@ body[data-state="ready"] #rain {
   content: "";
   position: absolute;
   left: 0;
-  top: 30px;
+  top: 36px;
   height: 12px;
   width: 100%;
   border-radius: 999px;
@@ -496,24 +461,13 @@ body[data-state="ready"] #rain {
   transform: scale(1.06);
 }
 
-@keyframes markBreath {
-  0%,
-  100% {
-    opacity: 0.62;
-    transform: scale(0.96);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-}
+/* controle único da tela do ambiente */
 
 .switch.boot-switch {
   width: 132px;
   height: 46px;
-  margin-top: 0;
   overflow: visible;
-  animation: fadeUp 1s var(--ease) 0.3s both;
+  animation: fadeUp 1s var(--ease) 0.25s both;
 }
 
 .switch.boot-switch .knob {
@@ -542,8 +496,17 @@ body[data-state="ready"] #rain {
   cursor: default;
 }
 
-.boot[data-active="false"] .boot-card {
-  filter: grayscale(1) brightness(0.94);
+.boot-status {
+  min-height: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--bad);
+  text-align: center;
+  max-width: 300px;
+}
+
+.boot-status:empty {
+  display: none;
 }
 
 /* ---------------- palco + cartão ---------------- */
@@ -641,6 +604,7 @@ body[data-state="ready"] .stage {
 .bar {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 11px;
   flex: 0 0 auto;
 }
@@ -666,13 +630,6 @@ body[data-state="ready"] .stage {
   transition: opacity 0.5s var(--ease), transform 0.55s var(--spring), box-shadow 0.5s var(--ease);
 }
 
-.boot-plate {
-  padding: 9px 15px;
-  border-radius: 13px;
-  opacity: 0;
-  transform: translateY(-6px) scale(0.94);
-}
-
 .card[data-on="true"] .logo-plate {
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.85) inset,
@@ -681,7 +638,7 @@ body[data-state="ready"] .stage {
 }
 
 .bar .wordmark {
-  width: 296px;
+  width: 330px;
   max-width: 100%;
 }
 
@@ -833,11 +790,28 @@ body[data-state="ready"] .stage {
 }
 
 .hero-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "state  switch"
+    "sub    switch";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 3px;
   min-width: 0;
+}
+
+.hero-side .state {
+  grid-area: state;
+}
+
+.hero-side .state-sub {
+  grid-area: sub;
+}
+
+.hero-side .switch {
+  grid-area: switch;
+  justify-self: end;
 }
 
 .state {

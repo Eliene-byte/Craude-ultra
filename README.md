@@ -74,31 +74,42 @@ npm run demo          # 12 pedidos, mostrando qual chave atendeu cada um
 
 Ou aponte o SDK para `http://localhost:3000` via `ANTHROPIC_BASE_URL`.
 
-## Tela de verificação e instalação
+## Duas telas, cada uma com seu papel
 
-O app abre numa **tela separada, só para o ambiente** — nada de marca de farm antes de instalar. Ela mostra
-**“verificação e instalação do ambiente”** e quatro checagens reais, uma a uma:
+O app é dividido em duas telas que não se misturam.
+
+### 1 · Verificação e instalação do ambiente
+
+- Marca do Claude, o título **“verificação e instalação do ambiente”** e um painel único com quatro checagens
+  reais, uma a uma:
 
 | verificação | o que faz |
 | --- | --- |
 | **servidor local** | bate em `/api/boot` e confirma que o servidor respondeu |
-| **instalador cloudflare** | confirma que o MSI existe e mostra a versão |
-| **download do cliente** | baixa o MSI em streaming (60 MB) marcando o progresso |
-| **integridade do arquivo** | confere se os bytes recebidos batem com o `content-length` |
+| **instalador cloudflare** | confirma o MSI e mostra a versão |
+| **download do cliente** | baixa o MSI em streaming (60 MB) |
+| **integridade do arquivo** | confere os bytes recebidos com o `content-length` |
 
 - Cada linha tem um ponto de estado: cinza em espera, terracota pulsando enquanto roda, terracota aceso
-  quando passa, vermelho se falhar.
+  quando passa, **vermelho na etapa que falhou**.
+- **Nenhuma marca de farm nesta tela** — aqui é só o ambiente.
 - O **toggle** é o único caminho para começar: **não existe como pular**. Desligado, a marca do Claude dentro
   dele fica sem cor; ligado, ganha a cor original e o trilho acende.
-- A **barra** só aparece quando a instalação começa: a parte baixada fica no **tom do Claude** com
-  **listrinhas verticais** correndo, e a ponta é uma **bolinha creme com a marca do Claude**, que anda junto
-  com o progresso — a **porcentagem** viaja logo acima dela. Quanto mais perto do fim, **mais forte a luz**
-  (`--p` e `--glow`, atualizados a cada bloco lido).
+- A **barra nasce junto com a instalação** (antes disso ela nem ocupa espaço): a parte baixada fica no
+  **tom do Claude** com **listrinhas verticais** correndo, a ponta é uma **bolinha creme com a marca**, e a
+  **porcentagem** viaja logo acima dela. Quanto mais perto do fim, **mais forte a luz** (`--p` / `--glow`,
+  atualizados a cada bloco lido).
 - Na verificação final as listras aceleram, uma luz varre o trilho e a bolinha pulsa.
-- **Só se tudo passar** a tela some e entra a **janela padrão do Craude Ultra Farm** (o cartão quadrado, com
-  o mostrador, o toggle e as chaves) — sem nada solto em volta.
-- Se algo falhar, a etapa que quebrou fica marcada em vermelho, o toggle volta para desligado, a marca sai de
-  cena e o estado inicial volta: dá para tentar de novo. **A janela nunca abre sem tudo verificado.**
+- Se algo falhar, a etapa quebrada fica em vermelho, o toggle volta para desligado e o estado inicial retorna:
+  dá para tentar de novo. **A segunda tela nunca abre sem tudo verificado.**
+
+### 2 · Ativação (a janela do Craude Ultra Farm)
+
+- Só aparece **depois** que o ambiente passa, com a marca **CRAUDE / ULTRA FARM** centralizada no topo — sem
+  nada solto em volta e sem nenhum resquício da instalação.
+- O **toggle de ativação** fica à direita do estado (Ativa / Pausada); a marca do Claude dentro dele segue a
+  mesma regra: sem cor desligado, cor original ligado.
+- Mostrador do rodízio, lista de chaves com LED e cooldown, rodapé com pedidos/falhas/uptime.
 - Para apontar outro instalador: `INSTALLER_FILE=nome-do-arquivo.msi npm start`.
 
 ## Marca

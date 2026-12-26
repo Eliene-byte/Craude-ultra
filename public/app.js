@@ -33,7 +33,6 @@ const bootStatus = el('bootStatus');
 const bootGauge = el('bootGauge');
 const bootPct = el('bootPct');
 const bootToggle = el('bootToggle');
-const bootPlate = el('bootPlate');
 
 const stepRows = {};
 for (const row of el('setupSteps').querySelectorAll('.step')) {
@@ -88,7 +87,6 @@ async function installEnvironment() {
   bootBusy = true;
   bootToggle.setAttribute('aria-checked', 'true');
   boot.dataset.active = 'true';
-  bootPlate.setAttribute('aria-hidden', 'false');
   bootPhase('download');
   bootStatus.textContent = '';
   resetSteps();
@@ -145,7 +143,6 @@ async function installEnvironment() {
     bootStatus.textContent = 'não deu para instalar · toque no botão para tentar de novo';
     bootToggle.setAttribute('aria-checked', 'false');
     boot.dataset.active = 'false';
-    bootPlate.setAttribute('aria-hidden', 'true');
     setBootProgress(0);
   } finally {
     bootBusy = false;
