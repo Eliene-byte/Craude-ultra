@@ -2,7 +2,7 @@
 
 Ferramentas locais em volta do Claude.
 
-- **`Claude Rodízio`** — distribui as chamadas da API entre várias chaves, em round-robin, com cooldown automático e uma mini janela de controle no estilo do Claude.
+- **`Claude Rodízio`** — distribui as chamadas da API entre várias chaves, em round-robin, com cooldown automático e uma mini janela de controle no **tema escuro do Claude**.
 - **`Cloudflare_WARP_2026.8.2115.0.msi`** — instalador do cliente Cloudflare WARP (Windows), guardado na raiz do repositório.
 
 ---
@@ -14,7 +14,7 @@ Um servidor local (sem dependências externas, só Node) que:
 - expõe um **proxy compatível com a API de Mensagens** (`POST /v1/messages`) e alterna as chaves a cada chamada;
 - coloca uma chave em **cooldown** quando ela devolve `429`/`5xx`, e a **aposenta** em `401`/`403`;
 - faz **failover**: se a chave da vez falhar por limite, a requisição é repetida na próxima;
-- oferece a **mini janela** (quadrada, 408 px) com o símbolo do Claude, um toggle de pausar/ativar e o mostrador do rodízio.
+- oferece a **mini janela** (quadrada, 408 px, tema escuro do Claude) com o símbolo da marca, um toggle de pausar/ativar e o mostrador do rodízio.
 
 ### Rodar
 
@@ -82,12 +82,23 @@ Com o rodízio **pausado**, tudo vai para a primeira chave saudável — útil q
 ### Estrutura
 
 ```
-public/            mini janela (HTML/CSS/JS puro)
-  assets/          símbolo do Claude em SVG
-server/index.js    rodízio + proxy + API + arquivos estáticos
-scripts/demo.js    teste de distribuição
-keys.example.json  formato do keys.json
+public/               mini janela (HTML/CSS/JS puro)
+  assets/             símbolo do Claude vetorizado (SVG)
+server/index.js       rodízio + proxy + API + arquivos estáticos
+scripts/demo.js       teste de distribuição
+brand/                imagem original da marca, usada para vetorizar
+keys.example.json     formato do keys.json
 ```
+
+### Marca
+
+O símbolo em `public/assets/claude-mark.svg` foi **vetorizado** a partir de `brand/claude-mark-source.png`
+(contorno subpixel + simplificação + curvas quadráticas), então escala sem serrilhado em qualquer tamanho.
+Ele é preenchido com `currentColor`: no tema escuro assume o terracota `#D97757` e, em estados desligados,
+o cinza quente da paleta. `claude-mark-clay.svg` é a versão já colorida, usada como favicon.
+
+Paleta do tema escuro (a mesma linguagem do Claude): fundo `#191918`, superfície `#262624`,
+elevado `#30302E`, texto `#F2F0E9`, terracota `#D97757`.
 
 ### Limites conhecidos
 
