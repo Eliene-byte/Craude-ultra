@@ -43,13 +43,19 @@ jobs:
       # o log do job não é acessível de fora: em caso de falha, cola o erro no PR
       - name: Relatar falha no pull request
         if: failure()
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if (Test-Path build.log) {
-            $log = Get-Content build.log -Raw
-            if ($log.Length -gt 55000) { $log = $log.Substring($log.Length - 55000) }
-            "```" + "`n" + $log + "`n" + "```" | Out-File -FilePath erro.txt -Encoding utf8
-            gh pr comment 1 --body-file erro.txt --repo ${{ github.repository }} || true
-          }
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let body = 'Build do .exe falhou nas etapas acima.';
+            if (fs.existsSync('build.log')) {
+              let log = fs.readFileSync('build.log', 'utf8');
+              if (log.length > 55000) log = log.slice(log.length - 55000);
+              body = '```\n' + log + '\n```';
+            }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: 1,
+              body,
+            });
