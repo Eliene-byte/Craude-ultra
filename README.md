@@ -76,9 +76,10 @@ Ou aponte o SDK para `http://localhost:3000` via `ANTHROPIC_BASE_URL`.
 
 ## A tela de boot
 
-Antes de abrir, o app **baixa o instalador do Cloudflare WARP** que está no repositório, com barra de progresso
-(anéis + porcentagem + bytes). O download é real: o servidor expõe `/installers/cloudflare-warp.msi` e a página
-lê o corpo em streaming para calcular o progresso.
+Antes de abrir, o app mostra **“Preparando o ambiente”** e em seguida **baixa o instalador do Cloudflare WARP**
+que está no repositório, com barra de progresso, porcentagem e bytes. A tela é a mesma linguagem visual da janela
+(fundo escuro, logo CRAUDE ULTRA em cima, nada acima dela) e o download é real: o servidor expõe
+`/installers/cloudflare-warp.msi` e a página lê o corpo em streaming para calcular o progresso.
 
 - O botão **pular** abre a janela na hora.
 - Depois de baixar uma vez, a sessão do navegador lembra e não baixa de novo.
@@ -96,7 +97,8 @@ lê o corpo em streaming para calcular o progresso.
 
 ## Interface
 
-- **Rodízio ativo** — tudo colorido: creme, terracota, brilho na borda, ícones girando, shimmer na chave da vez.
+- **Rodízio ativo** — tudo colorido: creme, terracota, brilho na borda, brilho pulsando atrás da marca no
+  mostrador, shimmer na chave da vez e chip “ao vivo” no cabeçalho.
 - **Rodízio pausado** — o cartão inteiro fica **sem cor** (`grayscale`), inclusive as logos; o brilho apaga e a
   chuva de ícones fica cinza. Tudo volta com transição ao religar.
 - **Chuva de fundo** — um único `<canvas>` desenhando de 6 a 16 estrelas por frame (sem DOM extra), pausada

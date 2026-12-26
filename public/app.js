@@ -34,11 +34,9 @@ const bootStatus = el('bootStatus');
 const bootFill = el('bootFill');
 const bootPct = el('bootPct');
 const bootBytes = el('bootBytes');
-const bootRing = el('bootRing');
 const bootBar = el('bootBar');
 const bootSkip = el('bootSkip');
 
-const RING_LEN = 282.74;
 const BOOT_TIMEOUT = 12000;
 
 let bootDone = false;
@@ -54,7 +52,6 @@ function setProgress(value) {
   const pct = Math.round(v * 100);
   bootFill.style.width = `${(v * 100).toFixed(1)}%`;
   bootPct.textContent = `${pct}%`;
-  bootRing.style.strokeDashoffset = String(RING_LEN * (1 - v));
   bootBar.setAttribute('aria-valuenow', String(pct));
 }
 
@@ -134,6 +131,10 @@ async function runBoot() {
   let hardStop = 0;
 
   try {
+    bootStatus.textContent = 'Preparando o ambiente';
+    await sleep(720);
+    if (bootDone) return;
+
     let info = null;
     try {
       info = await fetch('/api/boot', { cache: 'no-store', signal: ctrl.signal }).then((r) => r.json());

@@ -25,22 +25,13 @@
     <!-- 1 · boot: baixa o cliente Cloudflare antes de abrir -->
     <section class="boot" id="boot">
       <div class="boot-card">
-        <div class="boot-orbit">
-          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="ring-track" cx="50" cy="50" r="45" />
-            <circle class="ring-fill" id="bootRing" cx="50" cy="50" r="45" />
-          </svg>
-          <span class="boot-core">
-            <svg class="claude-mark" width="34" height="34" aria-hidden="true"><use href="#claude-mark" /></svg>
-          </span>
-        </div>
-
+        <span class="boot-halo" aria-hidden="true"></span>
         <img
           class="wordmark boot-wordmark"
           src="assets/craude-ultra.svg"
-          alt=""
-          width="232"
-          height="21"
+          alt="Craude Ultra"
+          width="248"
+          height="22"
           draggable="false"
         />
 
@@ -68,21 +59,19 @@
     <main class="stage">
       <section class="card" id="card" data-on="true" aria-labelledby="cardTitle">
         <div class="grain" aria-hidden="true"></div>
-        <h1 class="sr-only" id="cardTitle">Craude Ultra · Rodízio de chaves do Claude</h1>
 
         <header class="bar">
-          <div class="mark">
-            <svg class="claude-mark" width="20" height="20" aria-hidden="true"><use href="#claude-mark" /></svg>
-          </div>
           <div class="brand">
-            <img
-              class="wordmark"
-              src="assets/craude-ultra.svg"
-              alt="Craude Ultra"
-              width="150"
-              height="14"
-              draggable="false"
-            />
+            <h1 class="brand-title" id="cardTitle">
+              <img
+                class="wordmark"
+                src="assets/craude-ultra.svg"
+                alt="Craude Ultra"
+                width="162"
+                height="15"
+                draggable="false"
+              />
+            </h1>
             <p class="brand-sub">rodízio de chaves</p>
           </div>
           <span class="chip" id="modeChip" data-mode="demo">
