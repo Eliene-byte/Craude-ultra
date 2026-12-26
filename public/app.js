@@ -6,8 +6,6 @@ const card = el('card');
 const toggle = el('toggle');
 const stateWord = el('stateWord');
 const stateSub = el('stateSub');
-const modeChip = el('modeChip');
-const modeChipLabel = el('modeChipLabel');
 const keysList = el('keys');
 const keyCount = el('keyCount');
 const statTotal = el('statTotal');
@@ -26,182 +24,82 @@ let ticksFor = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ================================================================
- * Boot: baixa o cliente Cloudflare antes de mostrar a janela
+ * Boot — o download só começa quando o toggle é ligado (não há como pular)
  * ================================================================ */
 
 const boot = el('boot');
 const bootStatus = el('bootStatus');
-const bootFill = el('bootFill');
 const bootPct = el('bootPct');
-const bootBytes = el('bootBytes');
-const bootBar = el('bootBar');
-const bootSkip = el('bootSkip');
-
-const BOOT_TIMEOUT = 12000;
+const bootFill = el('bootFill');
+const bootToggle = el('bootToggle');
 
 let bootDone = false;
-let bootAbort = null;
-let bootSkipped = false;
-let bootCanceled = false;
-let bootInstaller = null;
-let bootProgress = 0;
+let bootBusy = false;
 
-function setProgress(value) {
+function setBootProgress(value) {
   const v = Math.max(0, Math.min(1, value));
-  bootProgress = v;
-  const pct = Math.round(v * 100);
+  bootPct.textContent = `${Math.round(v * 100)}%`;
   bootFill.style.width = `${(v * 100).toFixed(1)}%`;
-  bootPct.textContent = `${pct}%`;
-  bootBar.setAttribute('aria-valuenow', String(pct));
-}
-
-function humanBytes(bytes) {
-  if (!bytes) return '—';
-  const mb = bytes / 1048576;
-  return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
 
 function finishBoot() {
   if (bootDone) return;
   bootDone = true;
-  setProgress(1);
-  bootStatus.textContent = 'Tudo pronto';
+  setBootProgress(1);
   boot.classList.add('is-done');
   document.body.dataset.state = 'ready';
-  try {
-    if (bootInstaller) localStorage.setItem(`craude:${bootInstaller}`, String(Date.now()));
-  } catch {
-    /* modo privado: sem memória entre visitas */
-  }
   setTimeout(() => {
     boot.hidden = true;
   }, 820);
 }
 
-async function simulatedBoot(reason) {
-  bootCanceled = true;
-  bootStatus.textContent = reason;
-  // continua de onde parou: a barra nunca volta para trás
-  const from = bootProgress;
-  const steps = Math.max(10, Math.round((1 - from) * 46));
-  for (let i = 1; i <= steps; i += 1) {
-    setProgress(from + ((1 - from) * i) / steps);
-    await sleep(14);
-  }
-  bootBytes.textContent = 'pronto para abrir';
-  await sleep(240);
-  finishBoot();
-}
+async function startDownload() {
+  bootBusy = true;
+  bootToggle.setAttribute('aria-checked', 'true');
+  boot.dataset.active = 'true';
+  bootStatus.textContent = 'craude ultra baixando o cliente cloudflare';
+  setBootProgress(0);
 
-async function downloadInstaller(installer, signal) {
-  bootInstaller = installer.name;
-  bootStatus.textContent = `Baixando ${installer.name}`;
-
-  const res = await fetch(installer.url, { cache: 'no-store', signal });
-  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
-
-  const total = Number(res.headers.get('content-length')) || installer.size || 0;
-  const reader = res.body.getReader();
-  let got = 0;
-
-  while (true) {
-    if (bootCanceled) return got;
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (bootCanceled) return got;
-    got += value.length;
-    setProgress(total ? got / total : got / (installer.size || got));
-    bootBytes.textContent = `${humanBytes(got)} / ${humanBytes(total)}`;
-  }
-  return got;
-}
-
-function alreadyBooted(name) {
-  try {
-    const at = Number(localStorage.getItem(`craude:${name}`) || 0);
-    return Date.now() - at < 24 * 60 * 60 * 1000;
-  } catch {
-    return false;
-  }
-}
-
-async function runBoot() {
   const ctrl = new AbortController();
-  bootAbort = ctrl;
-  let hardStop = 0;
 
   try {
-    bootStatus.textContent = 'Preparando o ambiente';
-    await sleep(720);
-    if (bootDone) return;
-
-    let info = null;
-    try {
-      info = await fetch('/api/boot', { cache: 'no-store', signal: ctrl.signal }).then((r) => r.json());
-    } catch {
-      /* servidor sem /api/boot */
-    }
-
+    const info = await fetch('/api/boot', { cache: 'no-store', signal: ctrl.signal }).then((r) => r.json());
     const installer = info && info.installer;
-    if (!installer) {
-      await simulatedBoot('Cloudflare WARP não encontrado · seguindo');
-      return;
-    }
-    if (alreadyBooted(installer.name)) {
-      await simulatedBoot('Cliente Cloudflare já baixado nesta sessão');
-      return;
+    if (!installer) throw new Error('instalador ausente');
+
+    const res = await fetch(installer.url, { cache: 'no-store', signal: ctrl.signal });
+    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+
+    const total = Number(res.headers.get('content-length')) || installer.size || 0;
+    const reader = res.body.getReader();
+    let got = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      got += value.length;
+      setBootProgress(total ? got / total : 0.5);
     }
 
-    // corrida explícita: se o download travar, o relógio abre o app de qualquer forma
-    const got = await Promise.race([
-      downloadInstaller(installer, ctrl.signal),
-      new Promise((_, reject) => {
-        hardStop = setTimeout(() => {
-          const err = new Error('tempo esgotado');
-          err.name = 'TimeoutError';
-          reject(err);
-        }, BOOT_TIMEOUT);
-      }),
-    ]);
-
-    clearTimeout(hardStop);
-    setProgress(1);
-    bootStatus.textContent = 'Verificando integridade';
-    bootBytes.textContent = `${humanBytes(got)} · cliente pronto`;
-    await sleep(520);
-    bootStatus.textContent = 'Abrindo o Craude Ultra';
-    await sleep(360);
+    setBootProgress(1);
+    bootStatus.textContent = 'verificando integridade';
+    await sleep(420);
+    bootStatus.textContent = 'abrindo o craude ultra farm';
+    await sleep(420);
     finishBoot();
   } catch (err) {
-    clearTimeout(hardStop);
-    bootCanceled = true;
-    try {
-      ctrl.abort();
-    } catch {
-      /* já encerrado */
-    }
-    if (bootDone) return;
-    if (bootSkipped) {
-      finishBoot();
-      return;
-    }
-    const timedOut = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
-    await simulatedBoot(timedOut ? 'Demorou demais · seguindo' : 'Não deu para baixar agora · seguindo');
+    bootStatus.textContent = 'não deu para baixar · toque no botão para tentar de novo';
+    bootToggle.setAttribute('aria-checked', 'false');
+    boot.dataset.active = 'false';
+    setBootProgress(0);
   } finally {
-    if (bootAbort === ctrl) bootAbort = null;
+    bootBusy = false;
   }
 }
 
-bootSkip.addEventListener('click', () => {
-  bootSkipped = true;
-  if (bootAbort) {
-    try {
-      bootAbort.abort();
-    } catch {
-      /* já encerrado */
-    }
-  }
-  finishBoot();
+bootToggle.addEventListener('click', () => {
+  if (bootDone || bootBusy) return;
+  startDownload();
 });
 
 /* ================================================================
@@ -407,10 +305,6 @@ function render(next) {
       : 'nenhuma chave'
     : 'tudo na chave principal';
 
-  modeChip.dataset.mode = next.demo ? 'demo' : 'live';
-  modeChipLabel.textContent = next.demo ? 'demo' : 'ao vivo';
-  modeChip.title = next.demo ? 'Modo demonstração: chaves fictícias' : 'Chaves reais em uso';
-
   keyCount.textContent = `${next.keys.length}`;
   setStat(statTotal, next.totalRequests, 'pedido', 'pedidos');
   setStat(statFails, next.totalFailures, 'falha', 'falhas');
@@ -545,4 +439,3 @@ showSkeleton();
 refresh();
 connect();
 setInterval(refresh, 5000);
-runBoot();

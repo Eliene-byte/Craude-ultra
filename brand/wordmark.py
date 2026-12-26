@@ -77,7 +77,24 @@ def T():
     d = f'M0 {n(S)}L88 {n(S)}M44 {n(S)}L44 100'
     return d, 88
 
-LETTERS = dict(C=C, R=R, A=A, U=U, D=D, E=E, L=L, T=T)
+def F():
+    d = (
+        f'M{n(S)} 0L{n(S)} 100'
+        f'M{n(S)} {n(S)}L74 {n(S)}'
+        f'M{n(S)} 52L60 52'
+    )
+    return d, 74 + S
+
+def M():
+    rw = 87.0
+    d = (
+        f'M{n(S)} 100L{n(S)} 0'
+        f'M{n(rw)} 100L{n(rw)} 0'
+        f'M{n(S)} 0L{n((rw + S) / 2)} 64L{n(rw)} 0'
+    )
+    return d, rw + S
+
+LETTERS = dict(C=C, R=R, A=A, U=U, D=D, E=E, L=L, T=T, F=F, M=M)
 GAP = 24.0
 
 def layout(text, x0=0.0):
@@ -88,15 +105,21 @@ def layout(text, x0=0.0):
         x += w + (GAP if i < len(text) - 1 else 0)
     return items, x - x0
 
-def build(slash_color=None, slash_w=None, pad=10.0):
+def build(slash_color=None, slash_w=None, pad=10.0, suffix=None):
     left, w1 = layout('CRAUDE', 0)
     x = w1 + 42
     slash = f'M{n(x)} 100L{n(x + 27)} 0'
     x2 = x + 27 + 42
     right, w2 = layout('ULTRA', x2)
+    items = left + right
     total = x2 + w2
+    if suffix:
+        x3 = total + 72
+        extra, w3 = layout(suffix, x3)
+        items = items + extra
+        total = x3 + w3
     body = []
-    for d, xo in left + right:
+    for d, xo in items:
         body.append(f'    <path transform="translate({n(xo)} 0)" d="{d}"/>')
     extra = ''
     if slash_color:
@@ -117,8 +140,8 @@ CLAY = '#D97757'
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / 'public' / 'assets'
 
-def write(name, letter_color, slash_color):
-    svg, total = build(slash_color=slash_color)
+def write(name, letter_color, slash_color, suffix=None):
+    svg, total = build(slash_color=slash_color, suffix=suffix)
     svg = svg.replace('stroke="currentColor"', f'stroke="{letter_color}"', 1)
     (OUT / name).write_text(svg)
     return total
@@ -126,4 +149,6 @@ def write(name, letter_color, slash_color):
 total = write('craude-ultra.svg', INK, CLAY)
 write('craude-ultra-black.svg', INK_BLACK, CLAY)
 write('craude-ultra-mono.svg', INK, INK)
+write('craude-ultra-farm.svg', INK, CLAY, suffix='FARM')
+write('craude-ultra-farm-black.svg', INK_BLACK, CLAY, suffix='FARM')
 print('ok · largura', n(total))

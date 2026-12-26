@@ -23,37 +23,37 @@
     </svg>
 
     <!-- 1 · boot: baixa o cliente Cloudflare antes de abrir -->
-    <section class="boot" id="boot">
+    <section class="boot" id="boot" data-active="false">
       <div class="boot-card">
         <span class="boot-halo" aria-hidden="true"></span>
+
         <span class="logo-plate boot-plate">
           <img
             class="wordmark boot-wordmark"
-            src="assets/craude-ultra-black.svg"
-            alt="Craude Ultra"
-            width="222"
-            height="20"
+            src="assets/craude-ultra-farm-black.svg"
+            alt="Craude Ultra Farm"
+            width="330"
+            height="21"
             draggable="false"
           />
         </span>
 
-        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">Preparando o ambiente…</p>
-        <div
-          class="boot-bar"
-          id="bootBar"
-          role="progressbar"
-          aria-label="Download do cliente Cloudflare"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
+        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">craude ultra preparando ambiente</p>
+        <p class="boot-pct" id="bootPct">0%</p>
+
+        <button
+          class="switch boot-switch"
+          id="bootToggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Iniciar o download do cliente Cloudflare"
         >
-          <span class="boot-fill" id="bootFill"></span>
-        </div>
-        <div class="boot-meta">
-          <span id="bootPct">0%</span>
-          <span id="bootBytes">—</span>
-        </div>
-        <button class="boot-skip" id="bootSkip" type="button">pular download</button>
+          <span class="switch-fill" id="bootFill" aria-hidden="true"></span>
+          <span class="knob">
+            <svg class="knob-mark" width="17" height="17" aria-hidden="true"><use href="#claude-mark" /></svg>
+          </span>
+        </button>
       </div>
     </section>
 
@@ -63,25 +63,18 @@
         <div class="grain" aria-hidden="true"></div>
 
         <header class="bar">
-          <div class="brand">
-            <h1 class="brand-title" id="cardTitle">
-              <span class="logo-plate">
-                <img
-                  class="wordmark"
-                  src="assets/craude-ultra-black.svg"
-                  alt="Craude Ultra"
-                  width="150"
-                  height="14"
-                  draggable="false"
-                />
-              </span>
-            </h1>
-            <p class="brand-sub">rodízio de chaves</p>
-          </div>
-          <span class="chip" id="modeChip" data-mode="demo">
-            <i class="chip-dot" aria-hidden="true"></i>
-            <span id="modeChipLabel">demo</span>
-          </span>
+          <h1 class="brand-title" id="cardTitle">
+            <span class="logo-plate">
+              <img
+                class="wordmark"
+                src="assets/craude-ultra-farm-black.svg"
+                alt="Craude Ultra Farm"
+                width="296"
+                height="19"
+                draggable="false"
+              />
+            </span>
+          </h1>
         </header>
 
         <div class="hero">

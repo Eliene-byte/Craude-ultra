@@ -1,8 +1,8 @@
-# Craude Ultra
+# Craude Ultra Farm
 
 Ferramentas locais em volta do Claude.
 
-- **`Craude Ultra · Rodízio`** — distribui as chamadas da API entre várias chaves, em round-robin, com cooldown
+- **`Craude Ultra Farm`** — distribui as chamadas da API entre várias chaves, em round-robin, com cooldown
   automático, dentro de uma mini janela quadrada no tema escuro do Claude.
 - **`Cloudflare_WARP_2026.8.2115.0.msi`** — instalador do cliente Cloudflare WARP (Windows), guardado na raiz
   do repositório e servido para a tela de boot.
@@ -16,7 +16,7 @@ Um servidor local (Node puro, sem dependências) que:
 - expõe um **proxy compatível com a API de Mensagens** (`POST /v1/messages`) e alterna as chaves a cada chamada;
 - coloca uma chave em **cooldown** em `429`/`5xx` e a **aposenta** em `401`/`403`;
 - faz **failover**: se a chave da vez estourar o limite, a requisição é repetida na próxima;
-- mostra tudo numa **mini janela** (408 px, quadrada) com a marca **CRAUDE ULTRA**, o mostrador do rodízio,
+- mostra tudo numa **mini janela** (408 px, quadrada) com a marca **CRAUDE ULTRA FARM**, o mostrador do rodízio,
   o toggle de pausar/ativar e a chuva de ícones no fundo.
 
 ### Rodar
@@ -76,32 +76,38 @@ Ou aponte o SDK para `http://localhost:3000` via `ANTHROPIC_BASE_URL`.
 
 ## A tela de boot
 
-Antes de abrir, o app mostra **“Preparando o ambiente”** e em seguida **baixa o instalador do Cloudflare WARP**
-que está no repositório, com barra de progresso, porcentagem e bytes. A tela é a mesma linguagem visual da janela
-(fundo escuro, logo CRAUDE ULTRA em cima, nada acima dela) e o download é real: o servidor expõe
-`/installers/cloudflare-warp.msi` e a página lê o corpo em streaming para calcular o progresso.
+Antes de abrir a janela, o app mostra a marca **CRAUDE ULTRA FARM** em cima, o texto
+**“craude ultra preparando ambiente”**, a **porcentagem grande** e um **toggle** — e é só pelo toggle que o
+download começa. A tela é a mesma linguagem visual da janela (fundo escuro, nada acima da logo).
 
-- O botão **pular** abre a janela na hora.
-- Depois de baixar uma vez, a sessão do navegador lembra e não baixa de novo.
-- Se o MSI não existir, ou o download passar de 20 s, o app segue em frente com uma animação curta em vez de travar.
+- O toggle é o único caminho: **não existe botão de pular**. Desligado, a logo do Claude dentro do botão fica
+  cinza; ligado, ela ganha a cor original e o trilho acende em terracota.
+- O download é real: o servidor expõe `/installers/cloudflare-warp.msi` e a página lê o corpo em streaming;
+  o mesmo toggle vira a **barra de progresso** (o preenchimento cresce com os bytes) e a porcentagem sobe junto.
+- Quando chega a 100%, o texto passa por “verificando integridade” e “abrindo o craude ultra farm”, e a janela
+  entra com o mesmo sistema (mostrador, toggle, chaves).
+- Se o download falhar, o toggle volta para desligado com um aviso curto — dá para tentar de novo; a tela
+  **nunca avança sem o download**.
 - Para apontar outro instalador: `INSTALLER_FILE=nome-do-arquivo.msi npm start`.
 
 ## Marca
 
 - **Símbolo** (`public/assets/claude-mark.svg`) — o PNG enviado foi vetorizado por contorno subpixel,
   simplificação e curvas quadráticas. Preenchido com `currentColor`, escala sem serrilhado.
-- **Wordmark** — "CRAUDE ULTRA" desenhado como alfabeto geométrico monolinear, com a diagonal terracota no lugar
+- **Wordmark** — "CRAUDE / ULTRA FARM" desenhado como alfabeto geométrico monolinear, com a diagonal terracota no lugar
   do espaço, na mesma linguagem do wordmark da Anthropic. Três variantes, todas geradas por `brand/wordmark.py`
   (ajuste `W`, `GAP` ou os desenhos das letras e rode o script de novo):
-  - `craude-ultra-black.svg` — letras pretas (`#141413`), usada no app sobre uma chapa creme;
+  - `craude-ultra-farm-black.svg` — **a usada no app** (letras pretas `#141413` sobre a chapa creme);
+  - `craude-ultra-black.svg` — sem o sufixo FARM, mesma chapa;
   - `craude-ultra.svg` — letras creme, para fundos escuros;
-  - `craude-ultra-mono.svg` — versão de uma cor só.
+  - `craude-ultra-mono.svg` — versão de uma cor só;
+  - `craude-ultra-farm.svg` — letras creme com FARM, para fundos escuros.
 - `brand/claude-mark-source.png` guarda a imagem original usada para vetorizar.
 
 ## Interface
 
 - **Rodízio ativo** — tudo colorido: creme, terracota, brilho na borda, brilho pulsando atrás da marca no
-  mostrador, shimmer na chave da vez e chip “ao vivo” no cabeçalho.
+  mostrador, shimmer na chave da vez. O cabeçalho é só a marca — sem legenda, sem chip de modo.
 - **Rodízio pausado** — o cartão inteiro fica **sem cor** (`grayscale`), inclusive as logos; o brilho apaga e a
   chuva de ícones fica cinza. Tudo volta com transição ao religar.
 - **Chuva de fundo** — um único `<canvas>` desenhando de 6 a 16 estrelas por frame (sem DOM extra), pausada
