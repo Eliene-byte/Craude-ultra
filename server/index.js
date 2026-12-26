@@ -9,7 +9,7 @@
  */
 
 import http from 'node:http';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { existsSync, createReadStream, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -373,6 +373,21 @@ function readBody(req) {
   });
 }
 
+/** mtime do css + do js: vira ?v= nas tags do index para furar cache de navegador. */
+async function assetStamp() {
+  const stamps = await Promise.all(
+    ['styles.css', 'app.js'].map(async (name) => {
+      try {
+        const info = await stat(path.join(PUBLIC_DIR, name));
+        return Math.round(info.mtimeMs).toString(36);
+      } catch {
+        return '0';
+      }
+    }),
+  );
+  return stamps.join('');
+}
+
 async function serveStatic(res, pathname) {
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const filePath = path.join(PUBLIC_DIR, relative);
@@ -381,10 +396,23 @@ async function serveStatic(res, pathname) {
     return;
   }
   try {
-    const data = await readFile(filePath);
+    let data = await readFile(filePath);
+    const ext = path.extname(filePath).toLowerCase();
+
+    if (relative === 'index.html') {
+      const stamp = await assetStamp();
+      data = Buffer.from(
+        data
+          .toString('utf8')
+          .replace(/(styles\.css|app\.js)(\?[^"']*)?/g, `$1?v=${stamp}`),
+      );
+    }
+
     res.writeHead(200, {
-      'content-type': MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
-      'cache-control': 'no-cache',
+      'content-type': MIME[ext] || 'application/octet-stream',
+      // html, css e js nunca ficam guardados: cada recarga traz o que está no disco
+      'cache-control': ext === '.html' || ext === '.css' || ext === '.js' ? 'no-store' : 'no-cache',
+      pragma: 'no-cache',
     });
     res.end(data);
   } catch {

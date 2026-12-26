@@ -100,6 +100,10 @@ cartão).
 Se falhar (rede, bytes divergentes ou MSI ausente), a barra sai, o texto fica em vermelho e aparece um
 **tentar de novo** — o farm só abre depois de um download inteiro e conferido.
 
+O servidor entrega `index.html`, `styles.css` e `app.js` com **`cache-control: no-store`** e injeta
+`?v=<mtime>` nas tags do HTML — recarregar a página sempre traz a versão que está no disco, sem cache antigo
+prendendo a tela.
+
 Para ver a tela de novo depois do primeiro acesso:
 
 ```js
