@@ -74,23 +74,27 @@ npm run demo          # 12 pedidos, mostrando qual chave atendeu cada um
 
 Ou aponte o SDK para `http://localhost:3000` via `ANTHROPIC_BASE_URL`.
 
-## A tela de entrada
+## A tela de verificação e instalação
 
-Uma página só, sem etapas nem painéis. Ela faz exatamente duas coisas:
+Uma tela de entrada no **mesmo estilo da janela do farm** — o mesmo cartão quadrado de 408 px, o mesmo fundo em
+gradiente, a mesma chapa creme (agora com a marca do Claude) e a mesma tipografia — só que dedicada a conferir e
+instalar o Cloudflare. Ela faz duas coisas:
 
 1. **Verifica se o cliente Cloudflare já foi baixado** neste navegador (memória de 30 dias em
-   `localStorage['craude:cloudflare']`). Se já foi, aparece por um instante *“o cliente cloudflare já está
-   aqui”* e a janela do farm abre — sem barra, sem download.
+   `localStorage['craude:cloudflare']`). Se já foi, passa reto para a janela do farm — sem barra, sem download.
 2. **Se não tiver, baixa** o `Cloudflare_WARP_2026.8.2115.0.msi` que está no repositório, em streaming, com a
    **barra**: a parte baixada fica no **tom do Claude** com **listrinhas verticais** correndo, a ponta é uma
    **bolinha creme com a marca**, a **porcentagem** viaja logo acima dela e a **luz cresce** até o fim
-   (`--p` / `--glow`, atualizados a cada bloco lido). Depois de 100% as listras aceleram, uma luz varre o
-   trilho e a bolinha pulsa enquanto o arquivo é conferido contra o `content-length`.
+   (`--p` / `--glow`, atualizados a cada bloco lido). Em 100% as listras aceleram, uma luz varre o trilho e a
+   bolinha pulsa enquanto o arquivo é conferido contra o `content-length`.
 
-Se o download falhar (rede, bytes divergentes ou MSI ausente no servidor), a barra sai, o texto fica em
-vermelho e aparece um **tentar de novo** — o farm só abre depois de um download inteiro e conferido.
+Aí a tela some com um fade e a **janela padrão do Craude Ultra Farm** entra no mesmo lugar — o cartão é do mesmo
+tamanho, então a troca é uma transição só.
 
-Para testar a tela de novo depois do primeiro acesso:
+Se falhar (rede, bytes divergentes ou MSI ausente), a barra sai, o texto fica em vermelho e aparece um
+**tentar de novo** — o farm só abre depois de um download inteiro e conferido.
+
+Para ver a tela de novo depois do primeiro acesso:
 
 ```js
 localStorage.removeItem('craude:cloudflare')

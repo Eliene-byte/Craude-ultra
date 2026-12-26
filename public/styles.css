@@ -90,14 +90,14 @@ body[data-state="ready"] #rain {
   place-items: center;
   padding: 24px 16px;
   background:
-    radial-gradient(56% 44% at 50% 42%, rgba(217, 119, 87, 0.1) 0%, rgba(217, 119, 87, 0) 72%),
+    radial-gradient(56% 44% at 50% 40%, rgba(217, 119, 87, 0.1) 0%, rgba(217, 119, 87, 0) 72%),
     var(--bg-0);
   transition: opacity 0.7s var(--ease), transform 0.9s var(--ease), filter 0.7s var(--ease);
 }
 
 .boot.is-done {
   opacity: 0;
-  transform: scale(1.05);
+  transform: scale(1.04);
   filter: blur(10px);
   pointer-events: none;
 }
@@ -106,68 +106,10 @@ body[data-state="ready"] #rain {
   display: none;
 }
 
-.boot-card {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: min(340px, calc(100vw - 32px));
-  animation: bootIn 1s var(--spring) both;
-}
-
-.boot-halo {
-  position: absolute;
-  z-index: -1;
-  top: 40px;
-  left: 50%;
-  width: 300px;
-  height: 300px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(217, 119, 87, 0.16) 0%, rgba(217, 119, 87, 0) 68%);
-  filter: blur(10px);
-  pointer-events: none;
-  animation: haloBreath 6s ease-in-out infinite;
-}
-
-.boot-mark {
-  display: grid;
-  place-items: center;
-  color: var(--clay);
-  filter: drop-shadow(0 0 16px rgba(217, 119, 87, 0.32));
-  animation: markBreath 4.5s ease-in-out infinite;
-}
-
 @keyframes bootIn {
   from {
     opacity: 0;
     transform: translateY(14px) scale(0.97);
-  }
-}
-
-@keyframes haloBreath {
-  0%,
-  100% {
-    opacity: 0.6;
-    transform: translate(-50%, -50%) scale(0.95);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.05);
-  }
-}
-
-@keyframes markBreath {
-  0%,
-  100% {
-    transform: scale(0.96);
-    opacity: 0.82;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 1;
   }
 }
 
@@ -182,18 +124,6 @@ body[data-state="ready"] #rain {
     opacity: 0;
     transform: translateY(8px);
   }
-}
-
-.boot-status {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--ink-2);
-  text-align: center;
-  transition: color 0.4s var(--ease);
-}
-
-.boot-status[data-tone="fail"] {
-  color: var(--bad);
 }
 
 /* barra: aparece só quando precisa baixar */
@@ -213,7 +143,7 @@ body[data-state="ready"] #rain {
 }
 
 .boot-gauge[data-open="true"] {
-  height: 58px;
+  height: 56px;
   opacity: 1;
   visibility: visible;
 }
@@ -222,7 +152,7 @@ body[data-state="ready"] #rain {
   position: absolute;
   left: 0;
   right: 0;
-  top: 34px;
+  top: 32px;
   height: 12px;
   border-radius: 999px;
   background: #26251f;
@@ -234,7 +164,7 @@ body[data-state="ready"] #rain {
 .gauge-fill {
   position: absolute;
   left: 0;
-  top: 34px;
+  top: 32px;
   height: 12px;
   border-radius: 999px;
   width: calc(17px + (100% - 34px) * var(--p));
@@ -257,7 +187,7 @@ body[data-state="ready"] #rain {
 
 .gauge-ball {
   position: absolute;
-  top: 23px;
+  top: 21px;
   left: calc(17px + (100% - 34px) * var(--p));
   margin-left: -17px;
   width: 34px;
@@ -283,7 +213,7 @@ body[data-state="ready"] #rain {
 
 .gauge-pct {
   position: absolute;
-  top: 2px;
+  top: 0;
   left: calc(17px + (100% - 34px) * var(--p));
   transform: translateX(-50%);
   font-family: var(--serif);
@@ -304,7 +234,7 @@ body[data-state="ready"] #rain {
   content: "";
   position: absolute;
   left: 0;
-  top: 34px;
+  top: 32px;
   height: 12px;
   width: 100%;
   border-radius: 999px;
@@ -337,6 +267,19 @@ body[data-state="ready"] #rain {
 .boot-gauge[data-phase="done"] .gauge-fill {
   animation: none;
   box-shadow: 0 0 34px rgba(217, 119, 87, 0.85);
+}
+
+.boot-status {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-align: center;
+  max-width: 300px;
+  transition: color 0.4s var(--ease);
+}
+
+.boot-status[data-tone="fail"] {
+  color: var(--bad);
 }
 
 .boot-retry {
@@ -495,6 +438,49 @@ body[data-state="ready"] .stage {
 
 .card[data-on="false"] .logo-plate {
   opacity: 0.68;
+}
+
+/* ---------------- cartão da tela do cloudflare ---------------- */
+
+.setup-card {
+  justify-content: center;
+  gap: 18px;
+  animation: bootIn 0.9s var(--spring) both;
+}
+
+.setup-card::before {
+  opacity: 0.4;
+}
+
+.setup-plate {
+  padding: 9px 11px;
+  border-radius: 12px;
+}
+
+.setup-plate .claude-mark {
+  color: #141413;
+}
+
+.setup-copy {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.setup-title {
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.1;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+}
+
+.setup-sub {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--ink-3);
 }
 
 /* ---------------- herói: dial + toggle ---------------- */

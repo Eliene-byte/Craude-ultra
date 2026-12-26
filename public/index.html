@@ -23,15 +23,18 @@
     </svg>
 
     <!-- 1 · boot: baixa o cliente Cloudflare antes de abrir -->
-    <section class="boot" id="boot" aria-label="Cliente Cloudflare WARP">
-      <div class="boot-card">
-        <span class="boot-halo" aria-hidden="true"></span>
+    <section class="boot" id="boot" aria-label="Verificação e instalação do cliente Cloudflare">
+      <div class="card setup-card">
+        <div class="grain" aria-hidden="true"></div>
 
-        <span class="boot-mark" aria-hidden="true">
-          <svg class="claude-mark" width="34" height="34"><use href="#claude-mark" /></svg>
+        <span class="logo-plate setup-plate" aria-hidden="true">
+          <svg class="claude-mark" width="26" height="26"><use href="#claude-mark" /></svg>
         </span>
 
-        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">verificando o cliente cloudflare</p>
+        <div class="setup-copy">
+          <p class="setup-title">cliente cloudflare</p>
+          <p class="setup-sub">verificação e instalação</p>
+        </div>
 
         <div
           class="boot-gauge"
@@ -50,6 +53,8 @@
           </span>
           <span class="gauge-pct" id="bootPct">0%</span>
         </div>
+
+        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">verificando o cliente cloudflare</p>
 
         <button class="boot-retry" id="bootRetry" type="button" hidden>tentar de novo</button>
       </div>
