@@ -10,7 +10,7 @@
 
 import http from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, createReadStream, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,6 +23,22 @@ const HOST = process.env.HOST || '0.0.0.0';
 const API_BASE = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/+$/, '');
 const COOLDOWN_MS = Number(process.env.COOLDOWN_MS || 45_000);
 const MAX_ATTEMPTS = Number(process.env.MAX_ATTEMPTS || 4);
+
+// Instalador do cliente Cloudflare que a tela de boot baixa antes de abrir.
+const INSTALLER_FILE = process.env.INSTALLER_FILE || 'Cloudflare_WARP_2026.8.2115.0.msi';
+const INSTALLER_PATH = path.join(ROOT, INSTALLER_FILE);
+const INSTALLER_URL = '/installers/cloudflare-warp.msi';
+
+function installerInfo() {
+  try {
+    if (!existsSync(INSTALLER_PATH)) return null;
+    const st = statSync(INSTALLER_PATH);
+    if (!st.isFile() || st.size === 0) return null;
+    return { name: INSTALLER_FILE, size: st.size, url: INSTALLER_URL, modified: st.mtime.toISOString() };
+  } catch {
+    return null;
+  }
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -387,6 +403,33 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && (pathname === '/api/state' || pathname === '/api/keys')) {
       return json(res, 200, snapshot());
+    }
+
+    if (req.method === 'GET' && pathname === '/api/boot') {
+      return json(res, 200, {
+        installer: installerInfo(),
+        demo: runtime.demo,
+        keys: runtime.keys.length,
+        enabled: runtime.enabled,
+      });
+    }
+
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === INSTALLER_URL) {
+      const info = installerInfo();
+      if (!info) {
+        return json(res, 404, { error: `Instalador ausente: ${INSTALLER_FILE}` });
+      }
+      res.writeHead(200, {
+        'content-type': 'application/x-msi',
+        'content-length': info.size,
+        'content-disposition': `inline; filename="${info.name}"`,
+        'accept-ranges': 'none',
+        'cache-control': 'public, max-age=3600',
+      });
+      if (req.method === 'HEAD') return res.end();
+      const stream = createReadStream(INSTALLER_PATH);
+      stream.on('error', () => res.destroy());
+      return stream.pipe(res);
     }
 
     if (req.method === 'GET' && pathname === '/health') {

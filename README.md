@@ -1,20 +1,23 @@
-# Craude-ultra
+# Craude Ultra
 
 Ferramentas locais em volta do Claude.
 
-- **`Claude Rodízio`** — distribui as chamadas da API entre várias chaves, em round-robin, com cooldown automático e uma mini janela de controle no **tema escuro do Claude**.
-- **`Cloudflare_WARP_2026.8.2115.0.msi`** — instalador do cliente Cloudflare WARP (Windows), guardado na raiz do repositório.
+- **`Craude Ultra · Rodízio`** — distribui as chamadas da API entre várias chaves, em round-robin, com cooldown
+  automático, dentro de uma mini janela quadrada no tema escuro do Claude.
+- **`Cloudflare_WARP_2026.8.2115.0.msi`** — instalador do cliente Cloudflare WARP (Windows), guardado na raiz
+  do repositório e servido para a tela de boot.
 
 ---
 
-## Claude Rodízio
+## Rodízio
 
-Um servidor local (sem dependências externas, só Node) que:
+Um servidor local (Node puro, sem dependências) que:
 
 - expõe um **proxy compatível com a API de Mensagens** (`POST /v1/messages`) e alterna as chaves a cada chamada;
-- coloca uma chave em **cooldown** quando ela devolve `429`/`5xx`, e a **aposenta** em `401`/`403`;
-- faz **failover**: se a chave da vez falhar por limite, a requisição é repetida na próxima;
-- oferece a **mini janela** (quadrada, 408 px, tema escuro do Claude) com o símbolo da marca, um toggle de pausar/ativar e o mostrador do rodízio.
+- coloca uma chave em **cooldown** em `429`/`5xx` e a **aposenta** em `401`/`403`;
+- faz **failover**: se a chave da vez estourar o limite, a requisição é repetida na próxima;
+- mostra tudo numa **mini janela** (408 px, quadrada) com a marca **CRAUDE ULTRA**, o mostrador do rodízio,
+  o toggle de pausar/ativar e a chuva de ícones no fundo.
 
 ### Rodar
 
@@ -23,33 +26,39 @@ npm start            # http://localhost:3000
 npm run dev          # com --watch
 ```
 
-Sem chaves configuradas o app entra em **modo demonstração**: quatro chaves fictícias giram de verdade, para você ver a janela funcionando antes de plugar as reais.
+Sem chaves configuradas o app entra em **modo demonstração** com quatro chaves fictícias — o rodízio gira
+de verdade, para você ver a janela funcionando antes de plugar as reais.
 
 ### Configurar chaves
 
-Pela própria janela: **engrenagem → cole uma chave por linha → Salvar**. As chaves ficam em `keys.json` (fora do Git — veja `.gitignore`).
+A janela não tem tela de configuração: as chaves entram por arquivo ou por ambiente.
 
-Formato aceito:
+**Arquivo** — crie `keys.json` na raiz (já está no `.gitignore`):
 
+```json
+{
+  "keys": [
+    { "label": "Principal", "key": "sk-ant-api03-..." },
+    { "label": "Reserva", "key": "sk-ant-api03-..." }
+  ]
+}
 ```
-Principal = sk-ant-api03-...
-Reserva   = sk-ant-api03-...
-```
 
-Ou apenas as chaves, uma por linha (o nome é gerado automaticamente).
-
-Alternativas por ambiente:
+**Ambiente**:
 
 ```bash
 ANTHROPIC_KEYS="sk-ant-1,sk-ant-2" npm start
 ANTHROPIC_API_KEY="sk-ant-..." npm start
 ```
 
-`keys.example.json` mostra o formato do arquivo.
+`keys.example.json` mostra o formato. Também dá para gravar pela API, sem interface:
+
+```bash
+curl localhost:3000/api/keys -H 'content-type: application/json' \
+  -d '{"keys":"Principal = sk-ant-...\nReserva = sk-ant-..."}'
+```
 
 ### Usar o rodízio
-
-Aponte qualquer cliente compatível para o proxy:
 
 ```bash
 curl http://localhost:3000/v1/messages \
@@ -57,52 +66,74 @@ curl http://localhost:3000/v1/messages \
   -d '{"model":"claude-sonnet-4-5","max_tokens":64,"messages":[{"role":"user","content":"oi"}]}'
 ```
 
-A resposta traz o cabeçalho `x-rodizio-key` com o rótulo da chave usada. Para ver a distribuição:
+A resposta traz `x-rodizio-key` com o rótulo da chave usada. Para ver a distribuição:
 
 ```bash
-npm run demo         # dispara 12 pedidos e mostra qual chave atendeu cada um
+npm run demo          # 12 pedidos, mostrando qual chave atendeu cada um
 ```
 
-Ou defina `ANTHROPIC_BASE_URL` no SDK apontando para `http://localhost:3000`.
+Ou aponte o SDK para `http://localhost:3000` via `ANTHROPIC_BASE_URL`.
 
-### API interna (usada pela janela)
+## A tela de boot
+
+Antes de abrir, o app **baixa o instalador do Cloudflare WARP** que está no repositório, com barra de progresso
+(anéis + porcentagem + bytes). O download é real: o servidor expõe `/installers/cloudflare-warp.msi` e a página
+lê o corpo em streaming para calcular o progresso.
+
+- O botão **pular** abre a janela na hora.
+- Depois de baixar uma vez, a sessão do navegador lembra e não baixa de novo.
+- Se o MSI não existir, ou o download passar de 20 s, o app segue em frente com uma animação curta em vez de travar.
+- Para apontar outro instalador: `INSTALLER_FILE=nome-do-arquivo.msi npm start`.
+
+## Marca
+
+- **Símbolo** (`public/assets/claude-mark.svg`) — o PNG enviado foi vetorizado por contorno subpixel,
+  simplificação e curvas quadráticas. Preenchido com `currentColor`, escala sem serrilhado.
+- **Wordmark** (`public/assets/craude-ultra.svg`) — "CRAUDE ULTRA" desenhado como alfabeto geométrico monolinear,
+  com a diagonal terracota no lugar do espaço, na mesma linguagem do wordmark da Anthropic.
+  É gerado por `brand/wordmark.py` (ajuste `W`, `GAP` ou os desenhos das letras e rode o script de novo).
+- `brand/claude-mark-source.png` guarda a imagem original usada para vetorizar.
+
+## Interface
+
+- **Rodízio ativo** — tudo colorido: creme, terracota, brilho na borda, ícones girando, shimmer na chave da vez.
+- **Rodízio pausado** — o cartão inteiro fica **sem cor** (`grayscale`), inclusive as logos; o brilho apaga e a
+  chuva de ícones fica cinza. Tudo volta com transição ao religar.
+- **Chuva de fundo** — um único `<canvas>` desenhando de 6 a 16 estrelas por frame (sem DOM extra), pausada
+  quando a aba está oculta e desligada para quem usa `prefers-reduced-motion`.
+- Micro-interações: ripple no toggle, mola no botão, agulha do mostrador, pulso do núcleo a cada requisição,
+  linhas entrando em cascata e shimmer varrendo a chave ativa.
+
+## API interna
 
 | Rota | O que faz |
 | --- | --- |
 | `GET /api/state` | snapshot do rodízio (chaves, contadores, cooldowns) |
 | `GET /api/events` | mesma informação por SSE, ao vivo |
+| `GET /api/boot` | dados do instalador que a tela de boot baixa |
+| `GET /installers/cloudflare-warp.msi` | o MSI em streaming (com `content-length`) |
 | `POST /api/rotation` | `{ "enabled": true \| false }` — liga/pausa o rodízio |
 | `POST /api/keys` | `{ "keys": "Rótulo = sk-ant-…\n…" }` — salva as chaves |
 | `POST /api/reset` | zera contadores e cooldowns |
 | `POST /v1/messages` | proxy real, com rodízio |
 | `GET /health` | status simples |
 
-Com o rodízio **pausado**, tudo vai para a primeira chave saudável — útil quando você quer concentrar o uso em uma chave só.
+Com o rodízio **pausado**, tudo vai para a primeira chave saudável.
 
-### Estrutura
+## Estrutura
 
 ```
 public/               mini janela (HTML/CSS/JS puro)
-  assets/             símbolo do Claude vetorizado (SVG)
-server/index.js       rodízio + proxy + API + arquivos estáticos
+  assets/             símbolo vetorizado e wordmark
+server/index.js       rodízio + proxy + API + instalador + estáticos
 scripts/demo.js       teste de distribuição
-brand/                imagem original da marca, usada para vetorizar
+brand/                imagem original + gerador do wordmark
 keys.example.json     formato do keys.json
 ```
 
-### Marca
+## Limites conhecidos
 
-O símbolo em `public/assets/claude-mark.svg` foi **vetorizado** a partir de `brand/claude-mark-source.png`
-(contorno subpixel + simplificação + curvas quadráticas), então escala sem serrilhado em qualquer tamanho.
-Ele é preenchido com `currentColor`: no tema escuro assume o terracota `#D97757` e, em estados desligados,
-o cinza quente da paleta. `claude-mark-clay.svg` é a versão já colorida, usada como favicon.
-
-Paleta do tema escuro (a mesma linguagem do Claude): fundo `#191918`, superfície `#262624`,
-elevado `#30302E`, texto `#F2F0E9`, terracota `#D97757`.
-
-### Limites conhecidos
-
-- **Streaming (`"stream": true`) ainda não é suportado** — o proxy devolve um erro explicativo. O rodízio precisa ver o status antes de repassar o corpo.
-- O rodízio é em memória: reiniciar o servidor zera contadores e cooldowns (as chaves salvas permanecem).
-- Qualquer pessoa com acesso à porta pode usar suas chaves. Escute em `0.0.0.0` só na sua rede de confiança (`HOST=127.0.0.1` para uso estritamente local).
-- O servidor não implementa autenticação própria; não exponha na internet.
+- **Streaming (`"stream": true`) ainda não é suportado** — o proxy devolve um erro explicativo.
+- Contadores e cooldowns são em memória (as chaves salvas permanecem).
+- Qualquer pessoa com acesso à porta usa suas chaves: escute em `0.0.0.0` só na sua rede de confiança
+  (`HOST=127.0.0.1` para uso estritamente local). Não exponha na internet.
