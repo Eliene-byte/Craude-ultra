@@ -27,19 +27,41 @@
       <div class="boot-card">
         <span class="boot-halo" aria-hidden="true"></span>
 
-        <span class="logo-plate boot-plate">
-          <img
-            class="wordmark boot-wordmark"
-            src="assets/craude-ultra-farm-black.svg"
-            alt="Craude Ultra Farm"
-            width="330"
-            height="21"
-            draggable="false"
-          />
-        </span>
+        <div class="boot-head">
+          <span class="boot-mark" aria-hidden="true">
+            <svg class="claude-mark" width="30" height="30"><use href="#claude-mark" /></svg>
+          </span>
+          <span class="logo-plate boot-plate" id="bootPlate" aria-hidden="true">
+            <img
+              class="wordmark boot-wordmark"
+              src="assets/craude-ultra-farm-black.svg"
+              alt="Craude Ultra Farm"
+              width="330"
+              height="21"
+              draggable="false"
+            />
+          </span>
+        </div>
 
-        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">craude ultra preparando ambiente</p>
-        <p class="boot-pct" id="bootPct">0%</p>
+        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">preparando o ambiente</p>
+
+        <div
+          class="boot-gauge"
+          id="bootGauge"
+          data-phase="idle"
+          role="progressbar"
+          aria-label="Download e verificação do cliente Cloudflare"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span class="gauge-track" aria-hidden="true"></span>
+          <span class="gauge-fill" aria-hidden="true"></span>
+          <span class="gauge-ball" aria-hidden="true">
+            <svg class="knob-mark" width="15" height="15"><use href="#claude-mark" /></svg>
+          </span>
+          <span class="gauge-pct" id="bootPct">0%</span>
+        </div>
 
         <button
           class="switch boot-switch"
@@ -49,7 +71,6 @@
           aria-checked="false"
           aria-label="Iniciar o download do cliente Cloudflare"
         >
-          <span class="switch-fill" id="bootFill" aria-hidden="true"></span>
           <span class="knob">
             <svg class="knob-mark" width="17" height="17" aria-hidden="true"><use href="#claude-mark" /></svg>
           </span>

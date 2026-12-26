@@ -24,40 +24,54 @@ let ticksFor = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ================================================================
- * Boot — o download só começa quando o toggle é ligado (não há como pular)
+ * Boot — a marca só aparece no download; o toggle é o único caminho
  * ================================================================ */
 
 const boot = el('boot');
 const bootStatus = el('bootStatus');
+const bootGauge = el('bootGauge');
 const bootPct = el('bootPct');
-const bootFill = el('bootFill');
 const bootToggle = el('bootToggle');
+const bootPlate = el('bootPlate');
 
 let bootDone = false;
 let bootBusy = false;
 
+/** p: 0 → 1. A luz da barra e da bolinha crescem junto com o progresso. */
 function setBootProgress(value) {
-  const v = Math.max(0, Math.min(1, value));
-  bootPct.textContent = `${Math.round(v * 100)}%`;
-  bootFill.style.width = `${(v * 100).toFixed(1)}%`;
+  const p = Math.max(0, Math.min(1, value));
+  const glow = 0.18 + 0.68 * p;
+  bootGauge.style.setProperty('--p', p.toFixed(4));
+  bootGauge.style.setProperty('--glow', glow.toFixed(3));
+  bootPct.textContent = `${Math.round(p * 100)}%`;
+  bootGauge.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+}
+
+function bootPhase(phase) {
+  bootGauge.dataset.phase = phase;
 }
 
 function finishBoot() {
   if (bootDone) return;
   bootDone = true;
-  setBootProgress(1);
-  boot.classList.add('is-done');
-  document.body.dataset.state = 'ready';
+  bootPhase('done');
+  bootStatus.textContent = 'cliente pronto · abrindo o craude ultra farm';
   setTimeout(() => {
-    boot.hidden = true;
-  }, 820);
+    boot.classList.add('is-done');
+    document.body.dataset.state = 'ready';
+    setTimeout(() => {
+      boot.hidden = true;
+    }, 780);
+  }, 520);
 }
 
 async function startDownload() {
   bootBusy = true;
   bootToggle.setAttribute('aria-checked', 'true');
   boot.dataset.active = 'true';
-  bootStatus.textContent = 'craude ultra baixando o cliente cloudflare';
+  bootPlate.setAttribute('aria-hidden', 'false');
+  bootPhase('download');
+  bootStatus.textContent = 'baixando o cliente cloudflare';
   setBootProgress(0);
 
   const ctrl = new AbortController();
@@ -78,19 +92,20 @@ async function startDownload() {
       const { done, value } = await reader.read();
       if (done) break;
       got += value.length;
-      setBootProgress(total ? got / total : 0.5);
+      setBootProgress(total ? got / total : Math.min(0.9, got / 1048576));
     }
 
     setBootProgress(1);
-    bootStatus.textContent = 'verificando integridade';
-    await sleep(420);
-    bootStatus.textContent = 'abrindo o craude ultra farm';
-    await sleep(420);
+    bootPhase('check');
+    bootStatus.textContent = 'verificando a integridade do instalador';
+    await sleep(900);
     finishBoot();
   } catch (err) {
+    bootPhase('idle');
     bootStatus.textContent = 'não deu para baixar · toque no botão para tentar de novo';
     bootToggle.setAttribute('aria-checked', 'false');
     boot.dataset.active = 'false';
+    bootPlate.setAttribute('aria-hidden', 'true');
     setBootProgress(0);
   } finally {
     bootBusy = false;

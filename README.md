@@ -76,18 +76,21 @@ Ou aponte o SDK para `http://localhost:3000` via `ANTHROPIC_BASE_URL`.
 
 ## A tela de boot
 
-Antes de abrir a janela, o app mostra a marca **CRAUDE ULTRA FARM** em cima, o texto
-**“craude ultra preparando ambiente”**, a **porcentagem grande** e um **toggle** — e é só pelo toggle que o
-download começa. A tela é a mesma linguagem visual da janela (fundo escuro, nada acima da logo).
+O app **não abre com a marca na tela**. Primeiro aparece só a marca do Claude respirando, o texto
+**“preparando o ambiente”** e um **toggle** — a marca **CRAUDE ULTRA FARM** só entra quando o download começa,
+junto com a barra, e fica até a janela abrir.
 
-- O toggle é o único caminho: **não existe botão de pular**. Desligado, a logo do Claude dentro do botão fica
-  cinza; ligado, ela ganha a cor original e o trilho acende em terracota.
-- O download é real: o servidor expõe `/installers/cloudflare-warp.msi` e a página lê o corpo em streaming;
-  o mesmo toggle vira a **barra de progresso** (o preenchimento cresce com os bytes) e a porcentagem sobe junto.
-- Quando chega a 100%, o texto passa por “verificando integridade” e “abrindo o craude ultra farm”, e a janela
-  entra com o mesmo sistema (mostrador, toggle, chaves).
-- Se o download falhar, o toggle volta para desligado com um aviso curto — dá para tentar de novo; a tela
-  **nunca avança sem o download**.
+- O toggle é o único caminho: **não existe botão de pular**. Desligado, a marca do Claude dentro dele fica sem
+  cor; ligado, ganha a cor original e o trilho acende em terracota.
+- **A barra**: a parte já baixada fica no tom do Claude (terracota) com **listrinhas verticais** correndo, e a
+  ponta é uma **bolinha creme com a marca do Claude**, que anda junto com o progresso — a **porcentagem** viaja
+  logo acima dela. Quanto mais perto do fim, **mais forte a luz** da barra e da bolinha (o brilho é dirigido por
+  `--p` e `--glow`, atualizados a cada bloco lido).
+- Depois do download a barra entra em **verificação**: as listras aceleram, uma luz varre o trilho e a bolinha
+  pulsa; aí sim a janela do farm entra com o mesmo sistema (mostrador, toggle, chaves).
+- O download é real: o servidor expõe `/installers/cloudflare-warp.msi` e a página lê o corpo em streaming.
+- Se o download falhar, o toggle volta para desligado com um aviso curto, a marca sai de cena e o estado
+  inicial volta — dá para tentar de novo; a tela **nunca avança sem o download**.
 - Para apontar outro instalador: `INSTALLER_FILE=nome-do-arquivo.msi npm start`.
 
 ## Marca
