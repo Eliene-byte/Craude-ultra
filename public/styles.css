@@ -171,10 +171,8 @@ body[data-state="ready"] #rain {
 }
 
 .boot-wordmark {
-  width: 248px;
-  max-width: 82vw;
-  opacity: 0.96;
-  animation: fadeUp 1s var(--ease) 0.05s both;
+  width: 222px;
+  max-width: 74vw;
 }
 
 .boot-status {
@@ -378,14 +376,42 @@ body[data-state="ready"] .stage {
   line-height: 0;
 }
 
+.logo-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fbfaf5 0%, #eeece2 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 0 0 1px rgba(0, 0, 0, 0.32),
+    0 6px 14px -9px rgba(0, 0, 0, 0.95);
+  transition: opacity 0.5s var(--ease), transform 0.55s var(--spring), box-shadow 0.5s var(--ease);
+}
+
+.boot-plate {
+  padding: 9px 15px;
+  border-radius: 13px;
+  animation: fadeUp 1s var(--ease) 0.05s both;
+}
+
+.card[data-on="true"] .logo-plate {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 0 0 1px rgba(0, 0, 0, 0.32),
+    0 8px 20px -10px rgba(217, 119, 87, 0.55);
+}
+
 .brand .wordmark {
-  width: 162px;
+  width: 150px;
   max-width: 100%;
   transition: opacity 0.5s var(--ease), transform 0.6s var(--spring);
 }
 
-.card[data-on="false"] .brand .wordmark {
-  opacity: 0.62;
+.card[data-on="false"] .logo-plate {
+  opacity: 0.68;
 }
 
 .brand-sub {

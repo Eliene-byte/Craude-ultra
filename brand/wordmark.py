@@ -2,7 +2,7 @@
 import math
 import pathlib
 
-W = 19.0          # espessura do traço
+W = 21.0          # espessura do traço
 H = 100.0         # altura das capitulares
 S = W / 2         # meia espessura
 
@@ -111,6 +111,7 @@ def build(slash_color=None, slash_w=None, pad=10.0):
     return head + '\n' + '\n'.join(body) + '\n</svg>\n', total
 
 INK = '#F2F0E9'
+INK_BLACK = '#141413'
 CLAY = '#D97757'
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -123,5 +124,6 @@ def write(name, letter_color, slash_color):
     return total
 
 total = write('craude-ultra.svg', INK, CLAY)
+write('craude-ultra-black.svg', INK_BLACK, CLAY)
 write('craude-ultra-mono.svg', INK, INK)
 print('ok · largura', n(total))

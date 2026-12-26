@@ -90,9 +90,12 @@ que está no repositório, com barra de progresso, porcentagem e bytes. A tela �
 
 - **Símbolo** (`public/assets/claude-mark.svg`) — o PNG enviado foi vetorizado por contorno subpixel,
   simplificação e curvas quadráticas. Preenchido com `currentColor`, escala sem serrilhado.
-- **Wordmark** (`public/assets/craude-ultra.svg`) — "CRAUDE ULTRA" desenhado como alfabeto geométrico monolinear,
-  com a diagonal terracota no lugar do espaço, na mesma linguagem do wordmark da Anthropic.
-  É gerado por `brand/wordmark.py` (ajuste `W`, `GAP` ou os desenhos das letras e rode o script de novo).
+- **Wordmark** — "CRAUDE ULTRA" desenhado como alfabeto geométrico monolinear, com a diagonal terracota no lugar
+  do espaço, na mesma linguagem do wordmark da Anthropic. Três variantes, todas geradas por `brand/wordmark.py`
+  (ajuste `W`, `GAP` ou os desenhos das letras e rode o script de novo):
+  - `craude-ultra-black.svg` — letras pretas (`#141413`), usada no app sobre uma chapa creme;
+  - `craude-ultra.svg` — letras creme, para fundos escuros;
+  - `craude-ultra-mono.svg` — versão de uma cor só.
 - `brand/claude-mark-source.png` guarda a imagem original usada para vetorizar.
 
 ## Interface
