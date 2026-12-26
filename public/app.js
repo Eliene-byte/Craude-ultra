@@ -78,11 +78,11 @@ function bootPhase(phase) {
 function openFarm() {
   if (bootDone) return;
   bootDone = true;
-  boot.classList.add('is-done');
+  // o farm entra por cima da tela do cloudflare, no mesmo lugar
   document.body.dataset.state = 'ready';
   setTimeout(() => {
     boot.hidden = true;
-  }, 780);
+  }, 820);
 }
 
 async function bootFlow() {

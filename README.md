@@ -88,8 +88,9 @@ instalar o Cloudflare. Ela faz duas coisas:
    (`--p` / `--glow`, atualizados a cada bloco lido). Em 100% as listras aceleram, uma luz varre o trilho e a
    bolinha pulsa enquanto o arquivo é conferido contra o `content-length`.
 
-Aí a tela faz um **fade puro** e a **janela do Craude Ultra Farm** entra no mesmo lugar: mesmo cartão, mesmo
-tamanho, mesmo fundo — a troca acontece sem nada deslizar.
+Aí a **janela do Craude Ultra Farm aparece por cima da tela do Cloudflare**, exatamente no mesmo lugar (mesmo
+cartão, mesmo tamanho, mesmo fundo) — e a tela de baixo é descartada em seguida. Nada desliza e **não existe
+rolagem**: as duas telas são camadas do tamanho da janela (`position: fixed`, `body` sem `overflow`).
 
 **O layout não se mexe em momento nenhum.** O espaço da barra já está reservado no cartão desde o começo: quando o
 download começa, a barra simplesmente aparece ali, sem empurrar a chapa, o título nem o texto de status para
