@@ -88,8 +88,13 @@ instalar o Cloudflare. Ela faz duas coisas:
    (`--p` / `--glow`, atualizados a cada bloco lido). Em 100% as listras aceleram, uma luz varre o trilho e a
    bolinha pulsa enquanto o arquivo é conferido contra o `content-length`.
 
-Aí a tela some com um fade e a **janela padrão do Craude Ultra Farm** entra no mesmo lugar — o cartão é do mesmo
-tamanho, então a troca é uma transição só.
+Aí a tela faz um **fade puro** e a **janela do Craude Ultra Farm** entra no mesmo lugar: mesmo cartão, mesmo
+tamanho, mesmo fundo — a troca acontece sem nada deslizar.
+
+**O layout não se mexe em momento nenhum.** O espaço da barra já está reservado no cartão desde o começo: quando o
+download começa, a barra simplesmente aparece ali, sem empurrar a chapa, o título nem o texto de status para
+cima ou para baixo. O aviso de erro também não muda o layout (o `tentar de novo` fica ancorado no rodapé do
+cartão).
 
 Se falhar (rede, bytes divergentes ou MSI ausente), a barra sai, o texto fica em vermelho e aparece um
 **tentar de novo** — o farm só abre depois de um download inteiro e conferido.

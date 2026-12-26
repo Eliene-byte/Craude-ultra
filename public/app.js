@@ -91,7 +91,7 @@ async function bootFlow() {
   setBootProgress(0);
 
   if (alreadyInstalled()) {
-    say('o cliente cloudflare já está aqui');
+    say('o cliente cloudflare já está instalado');
     bootPhase('done');
     setTimeout(openFarm, 620);
     return;
@@ -132,8 +132,8 @@ async function bootFlow() {
 
     rememberInstalled();
     bootPhase('done');
-    say('cliente pronto · abrindo o craude ultra farm');
-    await sleep(520);
+    say('cliente cloudflare instalado');
+    await sleep(820);
     openFarm();
   } catch (err) {
     bootPhase('idle');

@@ -88,17 +88,12 @@ body[data-state="ready"] #rain {
   z-index: 20;
   display: grid;
   place-items: center;
-  padding: 24px 16px;
-  background:
-    radial-gradient(56% 44% at 50% 40%, rgba(217, 119, 87, 0.1) 0%, rgba(217, 119, 87, 0) 72%),
-    var(--bg-0);
-  transition: opacity 0.7s var(--ease), transform 0.9s var(--ease), filter 0.7s var(--ease);
+  padding: 24px 18px;
+  transition: opacity 0.7s var(--ease);
 }
 
 .boot.is-done {
   opacity: 0;
-  transform: scale(1.04);
-  filter: blur(10px);
   pointer-events: none;
 }
 
@@ -131,19 +126,16 @@ body[data-state="ready"] #rain {
 .boot-gauge {
   position: relative;
   width: 100%;
-  height: 0;
+  height: 56px;
+  flex: 0 0 56px;
   --p: 0;
   --glow: 0.2;
   opacity: 0;
   visibility: hidden;
-  transition:
-    height 0.5s var(--ease),
-    opacity 0.4s var(--ease),
-    visibility 0.4s;
+  transition: opacity 0.45s var(--ease), visibility 0.45s;
 }
 
 .boot-gauge[data-open="true"] {
-  height: 56px;
   opacity: 1;
   visibility: visible;
 }
@@ -209,6 +201,29 @@ body[data-state="ready"] #rain {
   height: 15px;
   color: var(--clay-deep);
   opacity: 1;
+  transition: opacity 0.3s var(--ease), transform 0.4s var(--spring);
+}
+
+.gauge-ball::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 8px;
+  border-right: 2px solid var(--clay-deep);
+  border-bottom: 2px solid var(--clay-deep);
+  transform: rotate(42deg) translate(-1px, -1px) scale(0.2);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease), transform 0.45s var(--spring);
+}
+
+.boot-gauge[data-phase="done"] .gauge-ball::after {
+  opacity: 1;
+  transform: rotate(42deg) translate(-1px, -1px) scale(1);
+}
+
+.boot-gauge[data-phase="done"] .gauge-ball .knob-mark {
+  opacity: 0;
+  transform: scale(0.5);
 }
 
 .gauge-pct {
@@ -270,11 +285,15 @@ body[data-state="ready"] #rain {
 }
 
 .boot-status {
+  width: 100%;
+  height: 18px;
   font-size: 11.5px;
-  line-height: 1.4;
+  line-height: 18px;
   color: var(--ink-2);
   text-align: center;
-  max-width: 300px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: color 0.4s var(--ease);
 }
 
@@ -283,6 +302,10 @@ body[data-state="ready"] #rain {
 }
 
 .boot-retry {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
   padding: 0;
   border: none;
   background: none;
@@ -312,18 +335,11 @@ body[data-state="ready"] #rain {
   justify-items: center;
   gap: 14px;
   opacity: 0;
-  transform: translateY(20px) scale(0.955);
-  filter: blur(9px);
-  transition:
-    opacity 0.9s var(--ease),
-    transform 1.05s var(--spring),
-    filter 0.9s var(--ease);
+  transition: opacity 0.85s var(--ease);
 }
 
 body[data-state="ready"] .stage {
   opacity: 1;
-  transform: none;
-  filter: none;
 }
 
 .card {
@@ -453,6 +469,7 @@ body[data-state="ready"] .stage {
 }
 
 .setup-plate {
+  align-self: center;
   padding: 9px 11px;
   border-radius: 12px;
 }

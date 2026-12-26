@@ -22,7 +22,7 @@
       </symbol>
     </svg>
 
-    <!-- 1 · boot: baixa o cliente Cloudflare antes de abrir -->
+    <!-- 1 · verificação e instalação do cliente Cloudflare -->
     <section class="boot" id="boot" aria-label="Verificação e instalação do cliente Cloudflare">
       <div class="card setup-card">
         <div class="grain" aria-hidden="true"></div>
@@ -35,6 +35,8 @@
           <p class="setup-title">cliente cloudflare</p>
           <p class="setup-sub">verificação e instalação</p>
         </div>
+
+        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">verificando o cliente cloudflare</p>
 
         <div
           class="boot-gauge"
@@ -53,8 +55,6 @@
           </span>
           <span class="gauge-pct" id="bootPct">0%</span>
         </div>
-
-        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">verificando o cliente cloudflare</p>
 
         <button class="boot-retry" id="bootRetry" type="button" hidden>tentar de novo</button>
       </div>
