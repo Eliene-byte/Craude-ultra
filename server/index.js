@@ -84,7 +84,7 @@ function makeKey(entry, index) {
     id: `k${index + 1}`,
     label: entry.label || `Chave ${index + 1}`,
     secret,
-    masked: mask(secret),
+    masked: entry.demo ? 'fictícia' : mask(secret),
     demo: Boolean(entry.demo),
     uses: Number(entry.uses || 0),
     failures: Number(entry.failures || 0),
@@ -137,10 +137,10 @@ async function loadKeys() {
     }));
   }
 
-  const previous = new Map(runtime.keys.map((k) => [k.masked, k]));
+  const previous = new Map(runtime.keys.map((k) => [k.secret, k]));
   runtime.keys = entries.map((entry, i) => {
     const key = makeKey(entry, i);
-    const old = previous.get(key.masked);
+    const old = previous.get(key.secret);
     if (old) {
       key.uses = old.uses;
       key.failures = old.failures;

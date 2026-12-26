@@ -3,8 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Craude Ultra · Rodízio</title>
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#141413" />
+    <meta
+      name="description"
+      content="Craude Ultra — rodízio de chaves da API do Claude, com mini janela no tema escuro."
+    />
+    <title>Craude Ultra · Rodízio</title>
     <link rel="icon" href="assets/claude-mark-clay.svg" />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -18,7 +23,7 @@
     </svg>
 
     <!-- 1 · boot: baixa o cliente Cloudflare antes de abrir -->
-    <section class="boot" id="boot" aria-live="polite">
+    <section class="boot" id="boot">
       <div class="boot-card">
         <div class="boot-orbit">
           <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
@@ -30,31 +35,60 @@
           </span>
         </div>
 
-        <img class="wordmark boot-wordmark" src="assets/craude-ultra.svg" alt="Craude Ultra" width="240" height="21" />
+        <img
+          class="wordmark boot-wordmark"
+          src="assets/craude-ultra.svg"
+          alt=""
+          width="232"
+          height="21"
+          draggable="false"
+        />
 
-        <p class="boot-status" id="bootStatus">Preparando o ambiente…</p>
-        <div class="boot-bar"><span class="boot-fill" id="bootFill"></span></div>
+        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">Preparando o ambiente…</p>
+        <div
+          class="boot-bar"
+          id="bootBar"
+          role="progressbar"
+          aria-label="Download do cliente Cloudflare"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span class="boot-fill" id="bootFill"></span>
+        </div>
         <div class="boot-meta">
           <span id="bootPct">0%</span>
           <span id="bootBytes">—</span>
         </div>
-        <button class="boot-skip" id="bootSkip" type="button">pular</button>
+        <button class="boot-skip" id="bootSkip" type="button">pular download</button>
       </div>
     </section>
 
     <!-- 2 · a mini janela -->
-    <main class="stage" id="stage">
-      <section class="card" id="card" data-on="true">
+    <main class="stage">
+      <section class="card" id="card" data-on="true" aria-labelledby="cardTitle">
         <div class="grain" aria-hidden="true"></div>
+        <h1 class="sr-only" id="cardTitle">Craude Ultra · Rodízio de chaves do Claude</h1>
 
         <header class="bar">
           <div class="mark">
             <svg class="claude-mark" width="20" height="20" aria-hidden="true"><use href="#claude-mark" /></svg>
           </div>
           <div class="brand">
-            <img class="wordmark" src="assets/craude-ultra.svg" alt="Craude Ultra" width="170" height="15" />
-            <p id="mode">carregando…</p>
+            <img
+              class="wordmark"
+              src="assets/craude-ultra.svg"
+              alt="Craude Ultra"
+              width="150"
+              height="14"
+              draggable="false"
+            />
+            <p class="brand-sub">rodízio de chaves</p>
           </div>
+          <span class="chip" id="modeChip" data-mode="demo">
+            <i class="chip-dot" aria-hidden="true"></i>
+            <span id="modeChipLabel">demo</span>
+          </span>
         </header>
 
         <div class="hero">
@@ -73,7 +107,7 @@
 
           <div class="hero-side">
             <div class="state" id="stateWord">Ativa</div>
-            <div class="state-sub" id="stateSub">próxima · Chave 1</div>
+            <div class="state-sub" id="stateSub">—</div>
             <button class="switch" id="toggle" role="switch" aria-checked="true" aria-label="Ativar ou pausar o rodízio">
               <span class="knob"><svg class="knob-mark" width="13" height="13" aria-hidden="true"><use href="#claude-mark" /></svg></span>
             </button>
@@ -84,14 +118,14 @@
           <span>Chaves</span>
           <span class="count" id="keyCount">—</span>
         </div>
-        <ul class="keys" id="keys"></ul>
+        <ul class="keys" id="keys" aria-label="Chaves do rodízio"></ul>
 
         <footer class="foot">
-          <span><b id="total">0</b> pedidos</span>
-          <span class="dot-sep"></span>
-          <span><b id="fails">0</b> falhas</span>
-          <span class="dot-sep"></span>
-          <span id="uptime">0s</span>
+          <span id="statTotal">0 pedidos</span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span id="statFails">0 falhas</span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span id="statUptime">agora</span>
         </footer>
       </section>
 

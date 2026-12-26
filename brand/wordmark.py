@@ -103,7 +103,8 @@ def build(slash_color=None, slash_w=None, pad=10.0):
         extra = f' stroke="{slash_color}" stroke-width="{n(slash_w or W)}"'
     body.append(f'    <path d="{slash}"{extra}/>')
     head = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n(-pad)} {n(-pad)} {n(total + 2 * pad)} {n(100 + 2 * pad)}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{n(total + 2 * pad)}" height="{n(100 + 2 * pad)}" '
+        f'viewBox="{n(-pad)} {n(-pad)} {n(total + 2 * pad)} {n(100 + 2 * pad)}" '
         f'fill="none" stroke="currentColor" stroke-width="{n(W)}" stroke-linecap="butt" '
         'stroke-linejoin="miter" stroke-miterlimit="4">'
     )

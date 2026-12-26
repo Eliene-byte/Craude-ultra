@@ -6,12 +6,13 @@ const card = el('card');
 const toggle = el('toggle');
 const stateWord = el('stateWord');
 const stateSub = el('stateSub');
-const modeLabel = el('mode');
+const modeChip = el('modeChip');
+const modeChipLabel = el('modeChipLabel');
 const keysList = el('keys');
 const keyCount = el('keyCount');
-const totalEl = el('total');
-const failsEl = el('fails');
-const uptimeEl = el('uptime');
+const statTotal = el('statTotal');
+const statFails = el('statFails');
+const statUptime = el('statUptime');
 const hand = el('hand');
 const ticksGroup = el('ticks');
 const dial = el('dial');
@@ -34,17 +35,27 @@ const bootFill = el('bootFill');
 const bootPct = el('bootPct');
 const bootBytes = el('bootBytes');
 const bootRing = el('bootRing');
+const bootBar = el('bootBar');
 const bootSkip = el('bootSkip');
 
 const RING_LEN = 282.74;
+const BOOT_TIMEOUT = 12000;
+
 let bootDone = false;
 let bootAbort = null;
+let bootSkipped = false;
+let bootCanceled = false;
+let bootInstaller = null;
+let bootProgress = 0;
 
 function setProgress(value) {
   const v = Math.max(0, Math.min(1, value));
+  bootProgress = v;
+  const pct = Math.round(v * 100);
   bootFill.style.width = `${(v * 100).toFixed(1)}%`;
-  bootPct.textContent = `${Math.round(v * 100)}%`;
+  bootPct.textContent = `${pct}%`;
   bootRing.style.strokeDashoffset = String(RING_LEN * (1 - v));
+  bootBar.setAttribute('aria-valuenow', String(pct));
 }
 
 function humanBytes(bytes) {
@@ -61,9 +72,9 @@ function finishBoot() {
   boot.classList.add('is-done');
   document.body.dataset.state = 'ready';
   try {
-    sessionStorage.setItem('craude:booted', '1');
+    if (bootInstaller) localStorage.setItem(`craude:${bootInstaller}`, String(Date.now()));
   } catch {
-    /* modo privado */
+    /* modo privado: sem memória entre visitas */
   }
   setTimeout(() => {
     boot.hidden = true;
@@ -71,68 +82,88 @@ function finishBoot() {
 }
 
 async function simulatedBoot(reason) {
+  bootCanceled = true;
   bootStatus.textContent = reason;
-  bootBytes.textContent = 'Cloudflare WARP · MSI';
-  for (let i = 0; i <= 100; i += 3) {
-    setProgress(i / 100);
+  // continua de onde parou: a barra nunca volta para trás
+  const from = bootProgress;
+  const steps = Math.max(10, Math.round((1 - from) * 46));
+  for (let i = 1; i <= steps; i += 1) {
+    setProgress(from + ((1 - from) * i) / steps);
     await sleep(14);
   }
+  bootBytes.textContent = 'pronto para abrir';
   await sleep(240);
   finishBoot();
 }
 
-async function runBoot() {
-  let info = null;
+async function downloadInstaller(installer, signal) {
+  bootInstaller = installer.name;
+  bootStatus.textContent = `Baixando ${installer.name}`;
+
+  const res = await fetch(installer.url, { cache: 'no-store', signal });
+  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+
+  const total = Number(res.headers.get('content-length')) || installer.size || 0;
+  const reader = res.body.getReader();
+  let got = 0;
+
+  while (true) {
+    if (bootCanceled) return got;
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (bootCanceled) return got;
+    got += value.length;
+    setProgress(total ? got / total : got / (installer.size || got));
+    bootBytes.textContent = `${humanBytes(got)} / ${humanBytes(total)}`;
+  }
+  return got;
+}
+
+function alreadyBooted(name) {
   try {
-    info = await fetch('/api/boot', { cache: 'no-store' }).then((r) => r.json());
+    const at = Number(localStorage.getItem(`craude:${name}`) || 0);
+    return Date.now() - at < 24 * 60 * 60 * 1000;
   } catch {
-    /* servidor sem /api/boot */
+    return false;
   }
+}
 
-  const installer = info && info.installer;
-  const seen = (() => {
-    try {
-      return sessionStorage.getItem('craude:booted') === '1';
-    } catch {
-      return false;
-    }
-  })();
-
-  if (!installer) {
-    await simulatedBoot('Cloudflare WARP não encontrado · seguindo');
-    return;
-  }
-
-  if (seen) {
-    bootStatus.textContent = 'Cliente Cloudflare já baixado nesta sessão';
-    await simulatedBoot('Verificando o cliente Cloudflare…');
-    return;
-  }
-
-  bootAbort = new AbortController();
-  const startedAt = Date.now();
+async function runBoot() {
+  const ctrl = new AbortController();
+  bootAbort = ctrl;
+  let hardStop = 0;
 
   try {
-    bootStatus.textContent = `Baixando ${installer.name}`;
-    const res = await fetch(installer.url, { cache: 'no-store', signal: bootAbort.signal });
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
-
-    const total = Number(res.headers.get('content-length')) || installer.size || 0;
-    const reader = res.body.getReader();
-    let got = 0;
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      got += value.length;
-      setProgress(total ? got / total : got / (installer.size || got));
-      bootBytes.textContent = `${humanBytes(got)} / ${humanBytes(total)}`;
-      if (Date.now() - startedAt > 20000) {
-        reader.cancel().catch(() => {});
-        break;
-      }
+    let info = null;
+    try {
+      info = await fetch('/api/boot', { cache: 'no-store', signal: ctrl.signal }).then((r) => r.json());
+    } catch {
+      /* servidor sem /api/boot */
     }
 
+    const installer = info && info.installer;
+    if (!installer) {
+      await simulatedBoot('Cloudflare WARP não encontrado · seguindo');
+      return;
+    }
+    if (alreadyBooted(installer.name)) {
+      await simulatedBoot('Cliente Cloudflare já baixado nesta sessão');
+      return;
+    }
+
+    // corrida explícita: se o download travar, o relógio abre o app de qualquer forma
+    const got = await Promise.race([
+      downloadInstaller(installer, ctrl.signal),
+      new Promise((_, reject) => {
+        hardStop = setTimeout(() => {
+          const err = new Error('tempo esgotado');
+          err.name = 'TimeoutError';
+          reject(err);
+        }, BOOT_TIMEOUT);
+      }),
+    ]);
+
+    clearTimeout(hardStop);
     setProgress(1);
     bootStatus.textContent = 'Verificando integridade';
     bootBytes.textContent = `${humanBytes(got)} · cliente pronto`;
@@ -141,16 +172,34 @@ async function runBoot() {
     await sleep(360);
     finishBoot();
   } catch (err) {
-    if (err.name === 'AbortError') {
+    clearTimeout(hardStop);
+    bootCanceled = true;
+    try {
+      ctrl.abort();
+    } catch {
+      /* já encerrado */
+    }
+    if (bootDone) return;
+    if (bootSkipped) {
       finishBoot();
       return;
     }
-    await simulatedBoot('Não foi possível baixar · seguindo sem o cliente');
+    const timedOut = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    await simulatedBoot(timedOut ? 'Demorou demais · seguindo' : 'Não deu para baixar agora · seguindo');
+  } finally {
+    if (bootAbort === ctrl) bootAbort = null;
   }
 }
 
 bootSkip.addEventListener('click', () => {
-  if (bootAbort) bootAbort.abort();
+  bootSkipped = true;
+  if (bootAbort) {
+    try {
+      bootAbort.abort();
+    } catch {
+      /* já encerrado */
+    }
+  }
   finishBoot();
 });
 
@@ -185,7 +234,7 @@ function spawnDrop(spread) {
     spin: (Math.random() - 0.5) * 0.34,
     vy: 7 + Math.random() * 13,
     vx: (Math.random() - 0.5) * 7,
-    alpha: 0.05 + Math.random() * 0.075,
+    alpha: 0.065 + Math.random() * 0.085,
   };
 }
 
@@ -289,6 +338,30 @@ function buildTicks(n) {
   ticksGroup.replaceChildren(frag);
 }
 
+function showSkeleton() {
+  if (state) return;
+  keysList.replaceChildren(
+    ...Array.from({ length: 3 }, (_, i) => {
+      const li = document.createElement('li');
+      li.className = 'key skeleton';
+      li.style.animationDelay = `${i * 80}ms`;
+
+      const led = document.createElement('span');
+      led.className = 'led';
+
+      const line = document.createElement('span');
+      line.className = 'sk-line';
+      line.style.width = `${52 + i * 9}%`;
+
+      const tail = document.createElement('span');
+      tail.className = 'sk-line sk-line-short';
+
+      li.append(led, line, tail);
+      return li;
+    }),
+  );
+}
+
 function timeAgo(ms) {
   if (ms < 1000) return '0s';
   const s = Math.floor(ms / 1000);
@@ -300,7 +373,11 @@ function timeAgo(ms) {
   return `${Math.floor(h / 24)}d`;
 }
 
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function setStat(node, value, one, many) {
+  const strong = document.createElement('b');
+  strong.textContent = String(value);
+  node.replaceChildren(strong, document.createTextNode(` ${value === 1 ? one : many}`));
+}
 
 /* ================================================================
  * Render
@@ -329,14 +406,14 @@ function render(next) {
       : 'nenhuma chave'
     : 'tudo na chave principal';
 
-  modeLabel.textContent = next.demo
-    ? `demonstração · ${plural(next.keys.length, 'chave fictícia', 'chaves fictícias')}`
-    : `ao vivo · ${plural(next.keys.length, 'chave', 'chaves')}`;
+  modeChip.dataset.mode = next.demo ? 'demo' : 'live';
+  modeChipLabel.textContent = next.demo ? 'demo' : 'ao vivo';
+  modeChip.title = next.demo ? 'Modo demonstração: chaves fictícias' : 'Chaves reais em uso';
 
   keyCount.textContent = `${next.keys.length}`;
-  totalEl.textContent = next.totalRequests;
-  failsEl.textContent = next.totalFailures;
-  uptimeEl.textContent = timeAgo(next.uptime);
+  setStat(statTotal, next.totalRequests, 'pedido', 'pedidos');
+  setStat(statFails, next.totalFailures, 'falha', 'falhas');
+  statUptime.textContent = next.totalRequests === 0 ? 'aguardando' : timeAgo(next.uptime);
 
   if (ticksFor !== next.keys.length) {
     ticksFor = next.keys.length;
@@ -463,6 +540,7 @@ toggle.addEventListener('keydown', (event) => {
  * ================================================================ */
 
 startRain();
+showSkeleton();
 refresh();
 connect();
 setInterval(refresh, 5000);
