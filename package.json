@@ -1,0 +1,15 @@
+{
+  "name": "claude-rodizio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rodízio de chaves da API do Claude com proxy compatível com /v1/messages e mini janela de controle.",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "demo": "node scripts/demo.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

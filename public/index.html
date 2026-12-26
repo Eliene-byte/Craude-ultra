@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claude Rodízio</title>
+    <meta name="theme-color" content="#EDEAE1" />
+    <link rel="icon" href="assets/claude-mark-clay.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="claude-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round">
+<path d="M24.00 19.64L24.00 2.02" stroke-width="2.77"/>
+  <path d="M26.56 20.47L34.95 8.93" stroke-width="2.16"/>
+  <path d="M28.15 22.65L44.11 17.47" stroke-width="2.62"/>
+  <path d="M28.15 25.35L40.92 29.50" stroke-width="2.01"/>
+  <path d="M26.56 27.53L37.17 42.12" stroke-width="2.84"/>
+  <path d="M24.00 28.36L24.00 43.46" stroke-width="2.32"/>
+  <path d="M21.44 27.53L11.57 41.10" stroke-width="2.62"/>
+  <path d="M19.85 25.35L6.69 29.63" stroke-width="2.09"/>
+  <path d="M19.85 22.65L3.10 17.21" stroke-width="2.77"/>
+  <path d="M21.44 20.47L12.31 7.91" stroke-width="2.39"/>
+  </symbol>
+</svg>
+
+    <main class="stage">
+      <section class="card" id="card" data-on="true">
+        <div class="grain" aria-hidden="true"></div>
+
+        <header class="bar">
+          <div class="mark">
+            <svg class="claude-mark" width="18" height="18" aria-hidden="true"><use href="#claude-mark" /></svg>
+          </div>
+          <div class="titles">
+            <h1>Claude Rodízio</h1>
+            <p id="mode">carregando…</p>
+          </div>
+          <button class="icon-btn" id="settings" aria-label="Configurar chaves" title="Chaves">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.06A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.06A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64h.02A1.7 1.7 0 0 0 10 3.08V3a2 2 0 1 1 4 0v.06A1.7 1.7 0 0 0 15.03 4.64a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9v.02c0 .68.4 1.3 1.03 1.56H21a2 2 0 1 1 0 4h-.06A1.7 1.7 0 0 0 19.4 15Z" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="hero">
+          <div class="dial" id="dial">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="track" cx="50" cy="50" r="44" />
+              <g id="ticks"></g>
+              <g class="hand" id="hand" style="transform: rotate(0deg)">
+                <circle class="hand-dot" cx="50" cy="6" r="3.4" />
+              </g>
+            </svg>
+            <div class="core">
+              <svg class="claude-mark" width="30" height="30" aria-hidden="true"><use href="#claude-mark" /></svg>
+            </div>
+          </div>
+
+          <div class="hero-side">
+            <div class="state" id="stateWord">Ativa</div>
+            <div class="state-sub" id="stateSub">próxima · Chave 1</div>
+            <button class="switch" id="toggle" role="switch" aria-checked="true" aria-label="Ativar ou pausar o rodízio">
+              <span class="knob"><svg class="knob-mark" width="12" height="12" aria-hidden="true"><use href="#claude-mark" /></svg></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="list-head">
+          <span>Chaves</span>
+          <span class="count" id="keyCount">—</span>
+        </div>
+        <ul class="keys" id="keys"></ul>
+
+        <footer class="foot">
+          <span><b id="total">0</b> pedidos</span>
+          <span class="dot-sep"></span>
+          <span><b id="fails">0</b> falhas</span>
+          <span class="dot-sep"></span>
+          <span id="uptime">0s</span>
+        </footer>
+
+        <div class="drawer" id="drawer" aria-hidden="true">
+          <div class="drawer-head">
+            <h2>Suas chaves</h2>
+            <button class="icon-btn ghost" id="closeDrawer" aria-label="Fechar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+          <p class="hint">Uma por linha. Use <code>Rótulo = sk-ant-…</code> para nomear.</p>
+          <textarea id="keysInput" spellcheck="false" placeholder="Principal = sk-ant-api03-…&#10;Reserva = sk-ant-api03-…"></textarea>
+          <div class="drawer-actions">
+            <button class="btn ghost" id="resetBtn">Zerar</button>
+            <button class="btn primary" id="saveBtn">Salvar</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="caption">proxy em <code>/v1/messages</code> · clique no toggle para pausar</p>
+    </main>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
