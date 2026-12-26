@@ -24,43 +24,49 @@ let ticksFor = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ================================================================
- * Tela de verificação e instalação do ambiente
- * — só sai daqui quando tudo passa; depois entra a janela padrão
+ * Tela única do cliente Cloudflare
+ * já tem? vai direto para o farm. não tem? baixa com a barra e vai.
  * ================================================================ */
 
 const boot = el('boot');
 const bootStatus = el('bootStatus');
 const bootGauge = el('bootGauge');
 const bootPct = el('bootPct');
-const bootToggle = el('bootToggle');
+const bootRetry = el('bootRetry');
 
-const stepRows = {};
-for (const row of el('setupSteps').querySelectorAll('.step')) {
-  stepRows[row.dataset.step] = row;
-}
-
-const STEP_LABEL = { idle: 'em espera', run: 'verificando', ok: 'ok', fail: 'falhou' };
+const INSTALL_KEY = 'craude:cloudflare';
+const INSTALL_TTL = 30 * 24 * 60 * 60 * 1000;
 
 let bootDone = false;
-let bootBusy = false;
 
-function setStep(name, state, value) {
-  const row = stepRows[name];
-  if (!row) return;
-  row.dataset.state = state;
-  row.querySelector('.step-value').textContent = value ?? STEP_LABEL[state] ?? state;
+function alreadyInstalled() {
+  try {
+    const at = Number(localStorage.getItem(INSTALL_KEY) || 0);
+    return at > 0 && Date.now() - at < INSTALL_TTL;
+  } catch {
+    return false;
+  }
 }
 
-function resetSteps() {
-  for (const name of Object.keys(stepRows)) setStep(name, 'idle');
+function rememberInstalled() {
+  try {
+    localStorage.setItem(INSTALL_KEY, String(Date.now()));
+  } catch {
+    /* modo privado: sem memória entre visitas */
+  }
+}
+
+function say(text, fail = false) {
+  bootStatus.textContent = text;
+  if (fail) bootStatus.dataset.tone = 'fail';
+  else delete bootStatus.dataset.tone;
 }
 
 /** p: 0 → 1. A luz da barra e da bolinha crescem junto com o progresso. */
 function setBootProgress(value) {
   const p = Math.max(0, Math.min(1, value));
-  const glow = 0.18 + 0.68 * p;
   bootGauge.style.setProperty('--p', p.toFixed(4));
-  bootGauge.style.setProperty('--glow', glow.toFixed(3));
+  bootGauge.style.setProperty('--glow', (0.18 + 0.68 * p).toFixed(3));
   bootPct.textContent = `${Math.round(p * 100)}%`;
   bootGauge.setAttribute('aria-valuenow', String(Math.round(p * 100)));
 }
@@ -69,52 +75,46 @@ function bootPhase(phase) {
   bootGauge.dataset.phase = phase;
 }
 
-function finishBoot() {
+function openFarm() {
   if (bootDone) return;
   bootDone = true;
-  bootPhase('done');
-  bootStatus.textContent = 'ambiente pronto · abrindo o craude ultra farm';
+  boot.classList.add('is-done');
+  document.body.dataset.state = 'ready';
   setTimeout(() => {
-    boot.classList.add('is-done');
-    document.body.dataset.state = 'ready';
-    setTimeout(() => {
-      boot.hidden = true;
-    }, 780);
-  }, 560);
+    boot.hidden = true;
+  }, 780);
 }
 
-async function installEnvironment() {
-  bootBusy = true;
-  bootToggle.setAttribute('aria-checked', 'true');
-  boot.dataset.active = 'true';
-  bootPhase('download');
-  bootStatus.textContent = '';
-  resetSteps();
+async function bootFlow() {
+  bootRetry.hidden = true;
+  bootGauge.dataset.open = 'false';
   setBootProgress(0);
 
-  const ctrl = new AbortController();
-  let current = 'server';
+  if (alreadyInstalled()) {
+    say('o cliente cloudflare já está aqui');
+    bootPhase('done');
+    setTimeout(openFarm, 620);
+    return;
+  }
+
+  let got = 0;
+  let total = 0;
 
   try {
-    setStep('server', 'run', 'conectando');
-    const info = await fetch('/api/boot', { cache: 'no-store', signal: ctrl.signal }).then((r) => r.json());
+    say('verificando o cliente cloudflare');
+    const info = await fetch('/api/boot', { cache: 'no-store' }).then((r) => r.json());
     const installer = info && info.installer;
     if (!installer) throw new Error('instalador ausente');
-    setStep('server', 'ok');
 
-    current = 'installer';
-    setStep('installer', 'run', 'abrindo');
-    await sleep(260);
-    setStep('installer', 'ok', installer.name.replace(/^Cloudflare_WARP[_-]?/i, '').replace(/\.msi$/i, '') || 'ok');
+    say('baixando o cliente cloudflare');
+    bootGauge.dataset.open = 'true';
+    bootPhase('download');
 
-    current = 'download';
-    setStep('download', 'run', 'baixando');
-    const res = await fetch(installer.url, { cache: 'no-store', signal: ctrl.signal });
+    const res = await fetch(installer.url, { cache: 'no-store' });
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
-    const total = Number(res.headers.get('content-length')) || installer.size || 0;
+    total = Number(res.headers.get('content-length')) || installer.size || 0;
     const reader = res.body.getReader();
-    let got = 0;
 
     while (true) {
       const { done, value } = await reader.read();
@@ -124,34 +124,28 @@ async function installEnvironment() {
     }
 
     setBootProgress(1);
-    setStep('download', 'ok', '100%');
-
-    current = 'integrity';
-    setStep('integrity', 'run', 'conferindo');
     bootPhase('check');
-    await sleep(720);
+    say('conferindo o download');
+    await sleep(620);
 
     if (!got || (total && got !== total)) throw new Error('bytes divergentes');
-    setStep('integrity', 'ok', 'ok');
-    finishBoot();
+
+    rememberInstalled();
+    bootPhase('done');
+    say('cliente pronto · abrindo o craude ultra farm');
+    await sleep(520);
+    openFarm();
   } catch (err) {
     bootPhase('idle');
-    setStep(current, 'fail');
-    for (const name of Object.keys(stepRows)) {
-      if (name !== current) setStep(name, 'idle');
-    }
-    bootStatus.textContent = 'não deu para instalar · toque no botão para tentar de novo';
-    bootToggle.setAttribute('aria-checked', 'false');
-    boot.dataset.active = 'false';
+    bootGauge.dataset.open = 'false';
     setBootProgress(0);
-  } finally {
-    bootBusy = false;
+    say('não deu para baixar o cliente cloudflare', true);
+    bootRetry.hidden = false;
   }
 }
 
-bootToggle.addEventListener('click', () => {
-  if (bootDone || bootBusy) return;
-  installEnvironment();
+bootRetry.addEventListener('click', () => {
+  if (!bootDone) bootFlow();
 });
 
 /* ================================================================
@@ -491,3 +485,4 @@ showSkeleton();
 refresh();
 connect();
 setInterval(refresh, 5000);
+bootFlow();

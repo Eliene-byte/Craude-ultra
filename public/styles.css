@@ -80,7 +80,7 @@ body[data-state="ready"] #rain {
   opacity: 1;
 }
 
-/* ---------------- tela do ambiente ---------------- */
+/* ---------------- tela do cliente cloudflare ---------------- */
 
 .boot {
   position: fixed;
@@ -90,7 +90,7 @@ body[data-state="ready"] #rain {
   place-items: center;
   padding: 24px 16px;
   background:
-    radial-gradient(58% 46% at 50% 34%, rgba(217, 119, 87, 0.1) 0%, rgba(217, 119, 87, 0) 72%),
+    radial-gradient(56% 44% at 50% 42%, rgba(217, 119, 87, 0.1) 0%, rgba(217, 119, 87, 0) 72%),
     var(--bg-0);
   transition: opacity 0.7s var(--ease), transform 0.9s var(--ease), filter 0.7s var(--ease);
 }
@@ -112,18 +112,18 @@ body[data-state="ready"] #rain {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  width: min(372px, calc(100vw - 32px));
+  gap: 14px;
+  width: min(340px, calc(100vw - 32px));
   animation: bootIn 1s var(--spring) both;
 }
 
 .boot-halo {
   position: absolute;
   z-index: -1;
-  top: 34px;
+  top: 40px;
   left: 50%;
-  width: 320px;
-  height: 320px;
+  width: 300px;
+  height: 300px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(217, 119, 87, 0.16) 0%, rgba(217, 119, 87, 0) 68%);
@@ -132,10 +132,18 @@ body[data-state="ready"] #rain {
   animation: haloBreath 6s ease-in-out infinite;
 }
 
+.boot-mark {
+  display: grid;
+  place-items: center;
+  color: var(--clay);
+  filter: drop-shadow(0 0 16px rgba(217, 119, 87, 0.32));
+  animation: markBreath 4.5s ease-in-out infinite;
+}
+
 @keyframes bootIn {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.97);
+    transform: translateY(14px) scale(0.97);
   }
 }
 
@@ -151,36 +159,6 @@ body[data-state="ready"] #rain {
   }
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@keyframes turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* cabeçalho da tela do ambiente — nada da marca do farm aqui */
-
-.setup-head {
-  display: grid;
-  justify-items: center;
-  gap: 13px;
-  animation: fadeUp 0.9s var(--ease) both;
-}
-
-.boot-mark {
-  display: grid;
-  place-items: center;
-  color: var(--clay);
-  filter: drop-shadow(0 0 16px rgba(217, 119, 87, 0.32));
-  animation: markBreath 4.5s ease-in-out infinite;
-}
-
 @keyframes markBreath {
   0%,
   100% {
@@ -193,144 +171,49 @@ body[data-state="ready"] #rain {
   }
 }
 
-.setup-title {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.boot-status {
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--ink-2);
   text-align: center;
-}
-
-/* painel único: as checagens e a barra vivem juntas, nada solto */
-
-.setup-panel {
-  width: 100%;
-  padding: 0 18px 18px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.012) 100%);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.05) inset,
-    0 24px 48px -34px rgba(0, 0, 0, 0.95);
-  animation: fadeUp 1s var(--ease) 0.1s both;
-}
-
-.setup-steps {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.step {
-  display: grid;
-  grid-template-columns: 12px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  height: 34px;
-  border-bottom: 1px solid var(--line);
-}
-
-.step:last-child {
-  border-bottom: none;
-}
-
-.step-dot {
-  position: relative;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1px solid #4a4842;
-  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.4s var(--ease);
-}
-
-.step-name {
-  font-size: 11.5px;
-  color: var(--ink-3);
   transition: color 0.4s var(--ease);
 }
 
-.step-value {
-  font-family: var(--mono);
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  transition: color 0.4s var(--ease);
-}
-
-.step[data-state="run"] .step-dot {
-  border-color: var(--clay);
-  background: var(--clay);
-  animation: stepPing 1.3s ease-out infinite;
-}
-
-.step[data-state="run"] .step-name,
-.step[data-state="run"] .step-value {
-  color: var(--ink);
-}
-
-.step[data-state="ok"] .step-dot {
-  border-color: var(--clay);
-  background: var(--clay);
-  box-shadow: 0 0 10px rgba(217, 119, 87, 0.55);
-}
-
-.step[data-state="ok"] .step-name {
-  color: var(--ink-2);
-}
-
-.step[data-state="ok"] .step-value {
-  color: var(--clay-bright);
-}
-
-.step[data-state="fail"] .step-dot {
-  border-color: var(--bad);
-  background: var(--bad);
-  box-shadow: 0 0 10px rgba(208, 106, 82, 0.55);
-}
-
-.step[data-state="fail"] .step-name {
-  color: var(--ink-2);
-}
-
-.step[data-state="fail"] .step-value {
+.boot-status[data-tone="fail"] {
   color: var(--bad);
 }
 
-@keyframes stepPing {
-  0% {
-    box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.5);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 6px rgba(217, 119, 87, 0);
-  }
-}
-
-/* barra: só existe quando a instalação começa */
+/* barra: aparece só quando precisa baixar */
 
 .boot-gauge {
   position: relative;
   width: 100%;
   height: 0;
-  margin-top: 0;
   --p: 0;
   --glow: 0.2;
   opacity: 0;
   visibility: hidden;
   transition:
     height 0.5s var(--ease),
-    margin-top 0.5s var(--ease),
     opacity 0.4s var(--ease),
     visibility 0.4s;
 }
 
-.boot[data-active="true"] .boot-gauge {
-  height: 60px;
-  margin-top: 16px;
+.boot-gauge[data-open="true"] {
+  height: 58px;
   opacity: 1;
   visibility: visible;
 }
@@ -339,7 +222,7 @@ body[data-state="ready"] #rain {
   position: absolute;
   left: 0;
   right: 0;
-  top: 36px;
+  top: 34px;
   height: 12px;
   border-radius: 999px;
   background: #26251f;
@@ -351,7 +234,7 @@ body[data-state="ready"] #rain {
 .gauge-fill {
   position: absolute;
   left: 0;
-  top: 36px;
+  top: 34px;
   height: 12px;
   border-radius: 999px;
   width: calc(17px + (100% - 34px) * var(--p));
@@ -374,7 +257,7 @@ body[data-state="ready"] #rain {
 
 .gauge-ball {
   position: absolute;
-  top: 25px;
+  top: 23px;
   left: calc(17px + (100% - 34px) * var(--p));
   margin-left: -17px;
   width: 34px;
@@ -396,12 +279,11 @@ body[data-state="ready"] #rain {
   height: 15px;
   color: var(--clay-deep);
   opacity: 1;
-  transition: color 0.4s var(--ease);
 }
 
 .gauge-pct {
   position: absolute;
-  top: 4px;
+  top: 2px;
   left: calc(17px + (100% - 34px) * var(--p));
   transform: translateX(-50%);
   font-family: var(--serif);
@@ -422,7 +304,7 @@ body[data-state="ready"] #rain {
   content: "";
   position: absolute;
   left: 0;
-  top: 36px;
+  top: 34px;
   height: 12px;
   width: 100%;
   border-radius: 999px;
@@ -457,55 +339,24 @@ body[data-state="ready"] #rain {
   box-shadow: 0 0 34px rgba(217, 119, 87, 0.85);
 }
 
-.boot-gauge[data-phase="done"] .gauge-ball {
-  transform: scale(1.06);
-}
-
-/* controle único da tela do ambiente */
-
-.switch.boot-switch {
-  width: 132px;
-  height: 46px;
-  overflow: visible;
-  animation: fadeUp 1s var(--ease) 0.25s both;
-}
-
-.switch.boot-switch .knob {
-  width: 38px;
-  height: 38px;
-}
-
-.switch.boot-switch[aria-checked="true"] .knob {
-  transform: translateX(86px);
-}
-
-.switch.boot-switch:active .knob {
-  width: 44px;
-}
-
-.switch.boot-switch[aria-checked="true"]:active .knob {
-  transform: translateX(80px);
-}
-
-.switch.boot-switch .knob-mark {
-  width: 17px;
-  height: 17px;
-}
-
-.switch.boot-switch[aria-checked="true"] {
-  cursor: default;
-}
-
-.boot-status {
-  min-height: 0;
+.boot-retry {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
   font-size: 11px;
-  line-height: 1.4;
-  color: var(--bad);
-  text-align: center;
-  max-width: 300px;
+  color: var(--clay-bright);
+  cursor: pointer;
+  border-bottom: 1px solid rgba(217, 119, 87, 0.45);
+  transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
 }
 
-.boot-status:empty {
+.boot-retry:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+.boot-retry[hidden] {
   display: none;
 }
 

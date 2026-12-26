@@ -74,43 +74,27 @@ npm run demo          # 12 pedidos, mostrando qual chave atendeu cada um
 
 Ou aponte o SDK para `http://localhost:3000` via `ANTHROPIC_BASE_URL`.
 
-## Duas telas, cada uma com seu papel
+## A tela de entrada
 
-O app é dividido em duas telas que não se misturam.
+Uma página só, sem etapas nem painéis. Ela faz exatamente duas coisas:
 
-### 1 · Verificação e instalação do ambiente
+1. **Verifica se o cliente Cloudflare já foi baixado** neste navegador (memória de 30 dias em
+   `localStorage['craude:cloudflare']`). Se já foi, aparece por um instante *“o cliente cloudflare já está
+   aqui”* e a janela do farm abre — sem barra, sem download.
+2. **Se não tiver, baixa** o `Cloudflare_WARP_2026.8.2115.0.msi` que está no repositório, em streaming, com a
+   **barra**: a parte baixada fica no **tom do Claude** com **listrinhas verticais** correndo, a ponta é uma
+   **bolinha creme com a marca**, a **porcentagem** viaja logo acima dela e a **luz cresce** até o fim
+   (`--p` / `--glow`, atualizados a cada bloco lido). Depois de 100% as listras aceleram, uma luz varre o
+   trilho e a bolinha pulsa enquanto o arquivo é conferido contra o `content-length`.
 
-- Marca do Claude, o título **“verificação e instalação do ambiente”** e um painel único com quatro checagens
-  reais, uma a uma:
+Se o download falhar (rede, bytes divergentes ou MSI ausente no servidor), a barra sai, o texto fica em
+vermelho e aparece um **tentar de novo** — o farm só abre depois de um download inteiro e conferido.
 
-| verificação | o que faz |
-| --- | --- |
-| **servidor local** | bate em `/api/boot` e confirma que o servidor respondeu |
-| **instalador cloudflare** | confirma o MSI e mostra a versão |
-| **download do cliente** | baixa o MSI em streaming (60 MB) |
-| **integridade do arquivo** | confere os bytes recebidos com o `content-length` |
+Para testar a tela de novo depois do primeiro acesso:
 
-- Cada linha tem um ponto de estado: cinza em espera, terracota pulsando enquanto roda, terracota aceso
-  quando passa, **vermelho na etapa que falhou**.
-- **Nenhuma marca de farm nesta tela** — aqui é só o ambiente.
-- O **toggle** é o único caminho para começar: **não existe como pular**. Desligado, a marca do Claude dentro
-  dele fica sem cor; ligado, ganha a cor original e o trilho acende.
-- A **barra nasce junto com a instalação** (antes disso ela nem ocupa espaço): a parte baixada fica no
-  **tom do Claude** com **listrinhas verticais** correndo, a ponta é uma **bolinha creme com a marca**, e a
-  **porcentagem** viaja logo acima dela. Quanto mais perto do fim, **mais forte a luz** (`--p` / `--glow`,
-  atualizados a cada bloco lido).
-- Na verificação final as listras aceleram, uma luz varre o trilho e a bolinha pulsa.
-- Se algo falhar, a etapa quebrada fica em vermelho, o toggle volta para desligado e o estado inicial retorna:
-  dá para tentar de novo. **A segunda tela nunca abre sem tudo verificado.**
-
-### 2 · Ativação (a janela do Craude Ultra Farm)
-
-- Só aparece **depois** que o ambiente passa, com a marca **CRAUDE / ULTRA FARM** centralizada no topo — sem
-  nada solto em volta e sem nenhum resquício da instalação.
-- O **toggle de ativação** fica à direita do estado (Ativa / Pausada); a marca do Claude dentro dele segue a
-  mesma regra: sem cor desligado, cor original ligado.
-- Mostrador do rodízio, lista de chaves com LED e cooldown, rodapé com pedidos/falhas/uptime.
-- Para apontar outro instalador: `INSTALLER_FILE=nome-do-arquivo.msi npm start`.
+```js
+localStorage.removeItem('craude:cloudflare')
+```
 
 ## Marca
 

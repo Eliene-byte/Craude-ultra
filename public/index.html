@@ -23,74 +23,35 @@
     </svg>
 
     <!-- 1 · boot: baixa o cliente Cloudflare antes de abrir -->
-    <section class="boot" id="boot" data-active="false" aria-label="Verificação e instalação do ambiente">
+    <section class="boot" id="boot" aria-label="Cliente Cloudflare WARP">
       <div class="boot-card">
         <span class="boot-halo" aria-hidden="true"></span>
 
-        <div class="setup-head">
-          <span class="boot-mark" aria-hidden="true">
-            <svg class="claude-mark" width="34" height="34"><use href="#claude-mark" /></svg>
-          </span>
-          <p class="setup-title">verificação e instalação do ambiente</p>
-        </div>
+        <span class="boot-mark" aria-hidden="true">
+          <svg class="claude-mark" width="34" height="34"><use href="#claude-mark" /></svg>
+        </span>
 
-        <div class="setup-panel">
-          <ul class="setup-steps" id="setupSteps">
-            <li class="step" data-step="server" data-state="idle">
-              <span class="step-dot" aria-hidden="true"></span>
-              <span class="step-name">servidor local</span>
-              <span class="step-value">em espera</span>
-            </li>
-            <li class="step" data-step="installer" data-state="idle">
-              <span class="step-dot" aria-hidden="true"></span>
-              <span class="step-name">instalador cloudflare</span>
-              <span class="step-value">em espera</span>
-            </li>
-            <li class="step" data-step="download" data-state="idle">
-              <span class="step-dot" aria-hidden="true"></span>
-              <span class="step-name">download do cliente</span>
-              <span class="step-value">em espera</span>
-            </li>
-            <li class="step" data-step="integrity" data-state="idle">
-              <span class="step-dot" aria-hidden="true"></span>
-              <span class="step-name">integridade do arquivo</span>
-              <span class="step-value">em espera</span>
-            </li>
-          </ul>
+        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">verificando o cliente cloudflare</p>
 
-          <div
-            class="boot-gauge"
-            id="bootGauge"
-            data-phase="idle"
-            role="progressbar"
-            aria-label="Download e verificação do cliente Cloudflare"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <span class="gauge-track" aria-hidden="true"></span>
-            <span class="gauge-fill" aria-hidden="true"></span>
-            <span class="gauge-ball" aria-hidden="true">
-              <svg class="knob-mark" width="15" height="15"><use href="#claude-mark" /></svg>
-            </span>
-            <span class="gauge-pct" id="bootPct">0%</span>
-          </div>
-        </div>
-
-        <button
-          class="switch boot-switch"
-          id="bootToggle"
-          type="button"
-          role="switch"
-          aria-checked="false"
-          aria-label="Instalar o ambiente baixando o cliente Cloudflare"
+        <div
+          class="boot-gauge"
+          id="bootGauge"
+          data-phase="idle"
+          role="progressbar"
+          aria-label="Download do cliente Cloudflare"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
         >
-          <span class="knob">
-            <svg class="knob-mark" width="17" height="17" aria-hidden="true"><use href="#claude-mark" /></svg>
+          <span class="gauge-track" aria-hidden="true"></span>
+          <span class="gauge-fill" aria-hidden="true"></span>
+          <span class="gauge-ball" aria-hidden="true">
+            <svg class="knob-mark" width="15" height="15"><use href="#claude-mark" /></svg>
           </span>
-        </button>
+          <span class="gauge-pct" id="bootPct">0%</span>
+        </div>
 
-        <p class="boot-status" id="bootStatus" role="status" aria-live="polite"></p>
+        <button class="boot-retry" id="bootRetry" type="button" hidden>tentar de novo</button>
       </div>
     </section>
 
