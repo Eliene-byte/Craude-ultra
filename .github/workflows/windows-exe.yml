@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
   pull-requests: write
 
@@ -47,6 +47,22 @@ jobs:
             dist/*.exe
             build.log
           if-no-files-found: warn
+
+      # o .exe também vira anexo de release: dá para baixar com um clique, sem build local
+      - name: Publicar no release
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ver = node -p "require('./package.json').version"
+          $tag = "v$ver"
+          gh release view $tag --repo ${{ github.repository }} 2>&1 | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --repo ${{ github.repository }} --title "Craude Ultra Farm $ver" --notes "App de desktop do Craude Ultra Farm. Baixe o `Craude-Ultra-Farm-$ver-portable.exe` e dê dois cliques: é um arquivo só, não precisa instalar nada."
+          }
+          $exes = Get-ChildItem dist/*.exe | ForEach-Object { $_.FullName }
+          gh release upload $tag $exes --clobber --repo ${{ github.repository }}
 
       - name: Resumo do log
         if: always()
