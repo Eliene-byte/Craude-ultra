@@ -80,6 +80,52 @@ body[data-state="ready"] #rain {
   opacity: 1;
 }
 
+/* ---------------- app de desktop ---------------- */
+
+body.is-desktop {
+  background: transparent;
+}
+
+body.is-desktop .card {
+  -webkit-app-region: drag;
+}
+
+body.is-desktop .switch,
+body.is-desktop button,
+body.is-desktop a,
+body.is-desktop .keys {
+  -webkit-app-region: no-drag;
+}
+
+.win-close {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 40;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  background: rgba(38, 38, 36, 0.72);
+  color: var(--ink-3);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: color 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.win-close:hover {
+  background: rgba(208, 106, 82, 0.9);
+  border-color: rgba(208, 106, 82, 0.9);
+  color: #fff;
+}
+
+.win-close[hidden] {
+  display: none;
+}
+
 /* ---------------- tela do cliente cloudflare ---------------- */
 
 .boot {

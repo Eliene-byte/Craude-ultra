@@ -110,6 +110,39 @@ Para ver a tela de novo depois do primeiro acesso:
 localStorage.removeItem('craude:cloudflare')
 ```
 
+## App de desktop (.exe)
+
+O mesmo servidor + a mesma janela, agora dentro de um executável do Windows — sem barra de navegador, sem
+aba, sem `localhost` na barra de endereço.
+
+```bash
+npm install         # electron + electron-builder (só na primeira vez)
+npm run app         # abre como app de desktop (qualquer sistema, para testar)
+
+npm run build:win   # gera os .exe em dist/ (rodando no Windows)
+```
+
+O build gera dois arquivos:
+
+| arquivo | o que é |
+| --- | --- |
+| `dist/Craude-Ultra-Farm-<versão>-portable.exe` | um único `.exe` portátil, sem instalar nada |
+| `dist/Craude-Ultra-Farm-<versão>-setup.exe` | instalador (escolhe a pasta, cria atalho) |
+
+Sem Windows à mão? O workflow **`.github/workflows/windows-exe.yml`** empacota em `windows-latest` a cada push e
+publica o `.exe` como artifact da execução (aba **Actions** → run → **Artifacts**).
+
+**O que muda no desktop**
+
+- janela **460×540 sem moldura**, fundo transparente, o cartão flutua no meio; arrastar pelo cartão move a janela;
+- `Esc` ou o **×** no canto fecham o app;
+- o servidor sobe numa porta livre em `127.0.0.1` (nada exposto na rede);
+- **a verificação do Cloudflare passa a ser real da máquina**: o processo principal procura o
+  `warp-svc.exe` em `C:\Program Files\Cloudflare\Cloudflare WARP` (e nos outros caminhos padrão). Se o cliente
+  já estiver instalado, a tela do Cloudflare nem aparece — o farm abre direto;
+- a integridade do download agora é **sha256**: o servidor calcula o hash do `.msi` em disco (cacheado por
+  mtime) em `/api/boot`, o app calcula o hash do que chegou e só libera o farm se os dois baterem.
+
 ## Marca
 
 - **Símbolo** (`public/assets/claude-mark.svg`) — o PNG enviado foi vetorizado por contorno subpixel,

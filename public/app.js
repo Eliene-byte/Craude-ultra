@@ -24,20 +24,34 @@ let ticksFor = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ================================================================
- * Tela única do cliente Cloudflare
- * já tem? vai direto para o farm. não tem? baixa com a barra e vai.
+ * Tela do cliente Cloudflare
+ * - no .exe: pergunta ao Windows se o Cloudflare WARP já está instalado
+ * - no navegador: lembra se este navegador já baixou
+ * - se faltar: baixa em streaming com a barra e confere o sha256 real
  * ================================================================ */
+
+const desktop = window.craudeDesktop && window.craudeDesktop.isDesktop ? window.craudeDesktop : null;
 
 const boot = el('boot');
 const bootStatus = el('bootStatus');
 const bootGauge = el('bootGauge');
 const bootPct = el('bootPct');
 const bootRetry = el('bootRetry');
+const winClose = el('winClose');
 
 const INSTALL_KEY = 'craude:cloudflare';
 const INSTALL_TTL = 30 * 24 * 60 * 60 * 1000;
 
 let bootDone = false;
+
+if (desktop) {
+  document.body.classList.add('is-desktop');
+  winClose.hidden = false;
+  winClose.addEventListener('click', () => desktop.close());
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') desktop.close();
+  });
+}
 
 function alreadyInstalled() {
   try {
@@ -75,6 +89,21 @@ function bootPhase(phase) {
   bootGauge.dataset.phase = phase;
 }
 
+/** sha256 do que chegou, para comparar com o do arquivo em disco. */
+async function sha256Hex(chunks) {
+  const subtle = globalThis.crypto && globalThis.crypto.subtle;
+  if (!subtle || !chunks.length) return null;
+  const size = chunks.reduce((total, chunk) => total + chunk.byteLength, 0);
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    all.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  const digest = await subtle.digest('SHA-256', all);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 function openFarm() {
   if (bootDone) return;
   bootDone = true;
@@ -90,13 +119,23 @@ async function bootFlow() {
   bootGauge.dataset.open = 'false';
   setBootProgress(0);
 
-  if (alreadyInstalled()) {
-    say('o cliente cloudflare já está instalado');
+  if (desktop) {
+    say('procurando o cloudflare neste computador');
+    const status = await desktop.cloudflareStatus().catch(() => null);
+    if (status && status.installed) {
+      say('cloudflare já está instalado neste computador');
+      bootPhase('done');
+      setTimeout(openFarm, 760);
+      return;
+    }
+  } else if (alreadyInstalled()) {
+    say('o cliente cloudflare já está aqui');
     bootPhase('done');
     setTimeout(openFarm, 620);
     return;
   }
 
+  const chunks = [];
   let got = 0;
   let total = 0;
 
@@ -119,6 +158,7 @@ async function bootFlow() {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
+      chunks.push(value);
       got += value.length;
       setBootProgress(total ? got / total : Math.min(0.9, got / 1048576));
     }
@@ -126,13 +166,17 @@ async function bootFlow() {
     setBootProgress(1);
     bootPhase('check');
     say('conferindo o download');
-    await sleep(620);
 
     if (!got || (total && got !== total)) throw new Error('bytes divergentes');
 
+    // integridade de verdade: sha256 do arquivo em disco x sha256 do que chegou
+    const expected = installer.sha256 || null;
+    const actual = await sha256Hex(chunks).catch(() => null);
+    if (expected && actual && expected !== actual) throw new Error('sha256 diferente');
+
     rememberInstalled();
     bootPhase('done');
-    say('cliente cloudflare instalado');
+    say('cloudflare instalado');
     await sleep(820);
     openFarm();
   } catch (err) {

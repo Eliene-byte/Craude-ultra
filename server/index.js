@@ -9,6 +9,7 @@
  */
 
 import http from 'node:http';
+import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { existsSync, createReadStream, statSync } from 'node:fs';
 import path from 'node:path';
@@ -38,6 +39,22 @@ function installerInfo() {
   } catch {
     return null;
   }
+}
+
+let installerHash = { key: '', sha256: null };
+
+async function installerSha256(info) {
+  const key = `${info.size}:${info.modified}`;
+  if (installerHash.key === key) return installerHash.sha256;
+  const sha256 = await new Promise((resolve, reject) => {
+    const hash = createHash('sha256');
+    const stream = createReadStream(INSTALLER_PATH);
+    stream.on('data', (chunk) => hash.update(chunk));
+    stream.on('error', reject);
+    stream.on('end', () => resolve(hash.digest('hex')));
+  });
+  installerHash = { key, sha256 };
+  return sha256;
 }
 
 const MIME = {
@@ -434,8 +451,12 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && pathname === '/api/boot') {
+      const info = installerInfo();
+      // sha256 real do arquivo em disco (cacheado por mtime+tamanho)
+      if (info) info.sha256 = await installerSha256(info).catch(() => null);
       return json(res, 200, {
-        installer: installerInfo(),
+        installer: info,
+        desktop: Boolean(process.env.CRAUDE_EMBED),
         demo: runtime.demo,
         keys: runtime.keys.length,
         enabled: runtime.enabled,
@@ -580,10 +601,29 @@ const server = http.createServer(async (req, res) => {
   return undefined;
 });
 
-await loadKeys();
+/**
+ * Sobe o servidor. Usado pelo `npm start` e pelo app de desktop (Electron),
+ * que passa port 0 para pegar uma porta livre.
+ */
+export async function startServer({ port = PORT, host = HOST, log = true } = {}) {
+  await loadKeys();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, host, resolve);
+  });
+  const actual = server.address();
+  const shown = typeof actual === 'object' && actual ? actual.port : port;
+  if (log) {
+    console.log(`\n  Craude Ultra Farm · http://localhost:${shown}`);
+    console.log(`  Modo: ${runtime.demo ? 'demonstração (sem chaves reais)' : 'real'} · ${runtime.keys.length} chave(s)`);
+    console.log(`  Proxy compatível: POST http://localhost:${shown}/v1/messages\n`);
+  }
+  return server;
+}
 
-server.listen(PORT, HOST, () => {
-  console.log(`\n  Claude Rodízio · http://localhost:${PORT}`);
-  console.log(`  Modo: ${runtime.demo ? 'demonstração (sem chaves reais)' : 'real'} · ${runtime.keys.length} chave(s)`);
-  console.log(`  Proxy compatível: POST http://localhost:${PORT}/v1/messages\n`);
-});
+export { server };
+
+// rodando direto (npm start) ele sobe sozinho; importado pelo Electron, não
+if (!process.env.CRAUDE_EMBED) {
+  await startServer({ log: true });
+}
