@@ -24,7 +24,8 @@ let ticksFor = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ================================================================
- * Boot — a marca só aparece no download; o toggle é o único caminho
+ * Tela de verificação e instalação do ambiente
+ * — só sai daqui quando tudo passa; depois entra a janela padrão
  * ================================================================ */
 
 const boot = el('boot');
@@ -34,8 +35,26 @@ const bootPct = el('bootPct');
 const bootToggle = el('bootToggle');
 const bootPlate = el('bootPlate');
 
+const stepRows = {};
+for (const row of el('setupSteps').querySelectorAll('.step')) {
+  stepRows[row.dataset.step] = row;
+}
+
+const STEP_LABEL = { idle: 'em espera', run: 'verificando', ok: 'ok', fail: 'falhou' };
+
 let bootDone = false;
 let bootBusy = false;
+
+function setStep(name, state, value) {
+  const row = stepRows[name];
+  if (!row) return;
+  row.dataset.state = state;
+  row.querySelector('.step-value').textContent = value ?? STEP_LABEL[state] ?? state;
+}
+
+function resetSteps() {
+  for (const name of Object.keys(stepRows)) setStep(name, 'idle');
+}
 
 /** p: 0 → 1. A luz da barra e da bolinha crescem junto com o progresso. */
 function setBootProgress(value) {
@@ -55,32 +74,43 @@ function finishBoot() {
   if (bootDone) return;
   bootDone = true;
   bootPhase('done');
-  bootStatus.textContent = 'cliente pronto · abrindo o craude ultra farm';
+  bootStatus.textContent = 'ambiente pronto · abrindo o craude ultra farm';
   setTimeout(() => {
     boot.classList.add('is-done');
     document.body.dataset.state = 'ready';
     setTimeout(() => {
       boot.hidden = true;
     }, 780);
-  }, 520);
+  }, 560);
 }
 
-async function startDownload() {
+async function installEnvironment() {
   bootBusy = true;
   bootToggle.setAttribute('aria-checked', 'true');
   boot.dataset.active = 'true';
   bootPlate.setAttribute('aria-hidden', 'false');
   bootPhase('download');
-  bootStatus.textContent = 'baixando o cliente cloudflare';
+  bootStatus.textContent = '';
+  resetSteps();
   setBootProgress(0);
 
   const ctrl = new AbortController();
+  let current = 'server';
 
   try {
+    setStep('server', 'run', 'conectando');
     const info = await fetch('/api/boot', { cache: 'no-store', signal: ctrl.signal }).then((r) => r.json());
     const installer = info && info.installer;
     if (!installer) throw new Error('instalador ausente');
+    setStep('server', 'ok');
 
+    current = 'installer';
+    setStep('installer', 'run', 'abrindo');
+    await sleep(260);
+    setStep('installer', 'ok', installer.name.replace(/^Cloudflare_WARP[_-]?/i, '').replace(/\.msi$/i, '') || 'ok');
+
+    current = 'download';
+    setStep('download', 'run', 'baixando');
     const res = await fetch(installer.url, { cache: 'no-store', signal: ctrl.signal });
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
@@ -96,13 +126,23 @@ async function startDownload() {
     }
 
     setBootProgress(1);
+    setStep('download', 'ok', '100%');
+
+    current = 'integrity';
+    setStep('integrity', 'run', 'conferindo');
     bootPhase('check');
-    bootStatus.textContent = 'verificando a integridade do instalador';
-    await sleep(900);
+    await sleep(720);
+
+    if (!got || (total && got !== total)) throw new Error('bytes divergentes');
+    setStep('integrity', 'ok', 'ok');
     finishBoot();
   } catch (err) {
     bootPhase('idle');
-    bootStatus.textContent = 'não deu para baixar · toque no botão para tentar de novo';
+    setStep(current, 'fail');
+    for (const name of Object.keys(stepRows)) {
+      if (name !== current) setStep(name, 'idle');
+    }
+    bootStatus.textContent = 'não deu para instalar · toque no botão para tentar de novo';
     bootToggle.setAttribute('aria-checked', 'false');
     boot.dataset.active = 'false';
     bootPlate.setAttribute('aria-hidden', 'true');
@@ -114,7 +154,7 @@ async function startDownload() {
 
 bootToggle.addEventListener('click', () => {
   if (bootDone || bootBusy) return;
-  startDownload();
+  installEnvironment();
 });
 
 /* ================================================================

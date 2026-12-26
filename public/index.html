@@ -23,7 +23,7 @@
     </svg>
 
     <!-- 1 · boot: baixa o cliente Cloudflare antes de abrir -->
-    <section class="boot" id="boot" data-active="false">
+    <section class="boot" id="boot" data-active="false" aria-label="Verificação e instalação do ambiente">
       <div class="boot-card">
         <span class="boot-halo" aria-hidden="true"></span>
 
@@ -43,7 +43,30 @@
           </span>
         </div>
 
-        <p class="boot-status" id="bootStatus" role="status" aria-live="polite">preparando o ambiente</p>
+        <p class="setup-title">verificação e instalação do ambiente</p>
+
+        <ul class="setup-steps" id="setupSteps">
+          <li class="step" data-step="server" data-state="idle">
+            <span class="step-dot" aria-hidden="true"></span>
+            <span class="step-name">servidor local</span>
+            <span class="step-value">em espera</span>
+          </li>
+          <li class="step" data-step="installer" data-state="idle">
+            <span class="step-dot" aria-hidden="true"></span>
+            <span class="step-name">instalador cloudflare</span>
+            <span class="step-value">em espera</span>
+          </li>
+          <li class="step" data-step="download" data-state="idle">
+            <span class="step-dot" aria-hidden="true"></span>
+            <span class="step-name">download do cliente</span>
+            <span class="step-value">em espera</span>
+          </li>
+          <li class="step" data-step="integrity" data-state="idle">
+            <span class="step-dot" aria-hidden="true"></span>
+            <span class="step-name">integridade do arquivo</span>
+            <span class="step-value">em espera</span>
+          </li>
+        </ul>
 
         <div
           class="boot-gauge"
@@ -69,12 +92,14 @@
           type="button"
           role="switch"
           aria-checked="false"
-          aria-label="Iniciar o download do cliente Cloudflare"
+          aria-label="Instalar o ambiente baixando o cliente Cloudflare"
         >
           <span class="knob">
             <svg class="knob-mark" width="17" height="17" aria-hidden="true"><use href="#claude-mark" /></svg>
           </span>
         </button>
+
+        <p class="boot-status" id="bootStatus" role="status" aria-live="polite"></p>
       </div>
     </section>
 
@@ -135,8 +160,6 @@
           <span id="statUptime">agora</span>
         </footer>
       </section>
-
-      <p class="caption">proxy em <code>/v1/messages</code></p>
     </main>
 
     <script src="app.js" type="module"></script>

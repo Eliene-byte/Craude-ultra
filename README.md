@@ -74,23 +74,31 @@ npm run demo          # 12 pedidos, mostrando qual chave atendeu cada um
 
 Ou aponte o SDK para `http://localhost:3000` via `ANTHROPIC_BASE_URL`.
 
-## A tela de boot
+## Tela de verificação e instalação
 
-O app **não abre com a marca na tela**. Primeiro aparece só a marca do Claude respirando, o texto
-**“preparando o ambiente”** e um **toggle** — a marca **CRAUDE ULTRA FARM** só entra quando o download começa,
-junto com a barra, e fica até a janela abrir.
+O app abre numa **tela separada, só para o ambiente** — nada de marca de farm antes de instalar. Ela mostra
+**“verificação e instalação do ambiente”** e quatro checagens reais, uma a uma:
 
-- O toggle é o único caminho: **não existe botão de pular**. Desligado, a marca do Claude dentro dele fica sem
-  cor; ligado, ganha a cor original e o trilho acende em terracota.
-- **A barra**: a parte já baixada fica no tom do Claude (terracota) com **listrinhas verticais** correndo, e a
-  ponta é uma **bolinha creme com a marca do Claude**, que anda junto com o progresso — a **porcentagem** viaja
-  logo acima dela. Quanto mais perto do fim, **mais forte a luz** da barra e da bolinha (o brilho é dirigido por
-  `--p` e `--glow`, atualizados a cada bloco lido).
-- Depois do download a barra entra em **verificação**: as listras aceleram, uma luz varre o trilho e a bolinha
-  pulsa; aí sim a janela do farm entra com o mesmo sistema (mostrador, toggle, chaves).
-- O download é real: o servidor expõe `/installers/cloudflare-warp.msi` e a página lê o corpo em streaming.
-- Se o download falhar, o toggle volta para desligado com um aviso curto, a marca sai de cena e o estado
-  inicial volta — dá para tentar de novo; a tela **nunca avança sem o download**.
+| verificação | o que faz |
+| --- | --- |
+| **servidor local** | bate em `/api/boot` e confirma que o servidor respondeu |
+| **instalador cloudflare** | confirma que o MSI existe e mostra a versão |
+| **download do cliente** | baixa o MSI em streaming (60 MB) marcando o progresso |
+| **integridade do arquivo** | confere se os bytes recebidos batem com o `content-length` |
+
+- Cada linha tem um ponto de estado: cinza em espera, terracota pulsando enquanto roda, terracota aceso
+  quando passa, vermelho se falhar.
+- O **toggle** é o único caminho para começar: **não existe como pular**. Desligado, a marca do Claude dentro
+  dele fica sem cor; ligado, ganha a cor original e o trilho acende.
+- A **barra** só aparece quando a instalação começa: a parte baixada fica no **tom do Claude** com
+  **listrinhas verticais** correndo, e a ponta é uma **bolinha creme com a marca do Claude**, que anda junto
+  com o progresso — a **porcentagem** viaja logo acima dela. Quanto mais perto do fim, **mais forte a luz**
+  (`--p` e `--glow`, atualizados a cada bloco lido).
+- Na verificação final as listras aceleram, uma luz varre o trilho e a bolinha pulsa.
+- **Só se tudo passar** a tela some e entra a **janela padrão do Craude Ultra Farm** (o cartão quadrado, com
+  o mostrador, o toggle e as chaves) — sem nada solto em volta.
+- Se algo falhar, a etapa que quebrou fica marcada em vermelho, o toggle volta para desligado, a marca sai de
+  cena e o estado inicial volta: dá para tentar de novo. **A janela nunca abre sem tudo verificado.**
 - Para apontar outro instalador: `INSTALLER_FILE=nome-do-arquivo.msi npm start`.
 
 ## Marca
